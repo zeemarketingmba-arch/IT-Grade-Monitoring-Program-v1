@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشخيص مشكلة الدرجات</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            direction: rtl;
+            text-align: right;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: center;
+        }
+        th {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 تشخيص مشكلة الدرجات</h1>
+        
+        <div class="debug-section">
+            <h3>1. فحص البيانات في قاعدة البيانات</h3>
+            <button onclick="checkDatabaseData()">فحص بيانات قاعدة البيانات</button>
+            <div id="db-result" class="result"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>2. اختبار حساب الدرجات</h3>
+            <button onclick="testGradeCalculation()">اختبار حساب الدرجات</button>
+            <div id="calc-result" class="result"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>3. مقارنة النتائج</h3>
+            <button onclick="compareResults()">مقارنة النتائج</button>
+            <div id="compare-result" class="result"></div>
+        </div>
+    </div>
+
+    <!-- تضمين ملفات النظام -->
+    <script src="database.js"></script>
+    <script src="reports-system.js"></script>
+    
+    <script>
+        let database;
+        
+        async function initDatabase() {
+            try {
+                database = new Database();
+                await database.init();
+                console.log('تم تهيئة قاعدة البيانات');
+            } catch (error) {
+                console.error('خطأ في تهيئة قاعدة البيانات:', error);
+            }
+        }
+        
+        // فحص البيانات في قاعدة البيانات
+        async function checkDatabaseData() {
+            const resultDiv = document.getElementById('db-result');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'جاري فحص البيانات...';
+            
+            try {
+                // فحص الطلاب
+                const students = await database.getAllStudents();
+                let report = `=== فحص بيانات قاعدة البيانات ===\n\n`;
+                report += `عدد الطلاب: ${students.length}\n\n`;
+                
+                if (students.length > 0) {
+                    report += `أول 3 طلاب:\n`;
+                    students.slice(0, 3).forEach((student, index) => {
+                        report += `${index + 1}. ${student.studentName} - الصف: ${student.studentGrade} - الشعبة: ${student.studentSection}\n`;
+                    });
+                    
+                    // فحص الدرجات
+                    report += `\n=== فحص الدرجات ===\n`;
+                    const allGrades = await database.getAllGrades();
+                    report += `عدد سجلات الدرجات: ${allGrades.length}\n\n`;
+                    
+                    if (allGrades.length > 0) {
+                        report += `أول 3 سجلات درجات:\n`;
+                        allGrades.slice(0, 3).forEach((grade, index) => {
+                            report += `${index + 1}. طالب ID: ${grade.studentId} - الفصل: ${grade.semester}\n`;
+                            report += `   الدرجات: ${JSON.stringify(grade.grades || grade, null, 2)}\n\n`;
+                        });
+                        
+                        // فحص درجات طالب محدد
+                        const firstStudent = students[0];
+                        report += `=== فحص درجات الطالب الأول ===\n`;
+                        report += `الطالب: ${firstStudent.studentName}\n`;
+                        
+                        const firstSemGrades = await database.getStudentGrades(
+                            firstStudent.id, 
+                            firstStudent.studentGrade, 
+                            firstStudent.studentSection, 
+                            'الأول'
+                        );
+                        
+                        const secondSemGrades = await database.getStudentGrades(
+                            firstStudent.id, 
+                            firstStudent.studentGrade, 
+                            firstStudent.studentSection, 
+                            'الثاني'
+                        );
+                        
+                        report += `درجات الفصل الأول: ${JSON.stringify(firstSemGrades, null, 2)}\n`;
+                        report += `درجات الفصل الثاني: ${JSON.stringify(secondSemGrades, null, 2)}\n`;
+                    } else {
+                        report += `⚠️ لا توجد درجات في قاعدة البيانات!\n`;
+                        report += `يرجى إضافة البيانات التجريبية أولاً.\n`;
+                    }
+                } else {
+                    report += `⚠️ لا توجد طلاب في قاعدة البيانات!\n`;
+                }
+                
+                resultDiv.textContent = report;
+                resultDiv.className = allGrades.length > 0 ? 'result success' : 'result warning';
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `خطأ في فحص البيانات: ${error.message}`;
+            }
+        }
+        
+        // اختبار حساب الدرجات
+        async function testGradeCalculation() {
+            const resultDiv = document.getElementById('calc-result');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'جاري اختبار حساب الدرجات...';
+            
+            try {
+                const students = await getStudents();
+                const grades = await getGrades();
+                
+                if (students.length === 0) {
+                    resultDiv.className = 'result warning';
+                    resultDiv.textContent = 'لا توجد بيانات طلاب للاختبار';
+                    return;
+                }
+                
+                let report = `=== اختبار حساب الدرجات ===\n\n`;
+                
+                for (let i = 0; i < Math.min(3, students.length); i++) {
+                    const student = students[i];
+                    report += `الطالب ${i + 1}: ${student.studentName}\n`;
+                    report += `الصف: ${student.studentGrade} - الشعبة: ${student.studentSection}\n`;
+                    
+                    // اختبار حساب الدرجات لكل فصل
+                    const firstGrade = await calculateStudentFinalGrade(
+                        student.id, grades, 'first', 
+                        student.studentGrade, student.studentSection
+                    );
+                    
+                    const secondGrade = await calculateStudentFinalGrade(
+                        student.id, grades, 'second', 
+                        student.studentGrade, student.studentSection
+                    );
+                    
+                    const bothGrade = await calculateStudentFinalGrade(
+                        student.id, grades, 'both', 
+                        student.studentGrade, student.studentSection
+                    );
+                    
+                    report += `الفصل الأول: ${firstGrade || 'لا توجد درجات'}\n`;
+                    report += `الفصل الثاني: ${secondGrade || 'لا توجد درجات'}\n`;
+                    report += `كلا الفصلين: ${bothGrade || 'لا توجد درجات'}\n`;
+                    
+                    if (bothGrade) {
+                        const gradeValue = parseFloat(bothGrade);
+                        const status = gradeValue >= 50 ? 'ناجح' : 'راسب';
+                        const gradeInfo = getGradeFromScore(bothGrade);
+                        report += `الحالة: ${status} - التقدير: ${gradeInfo.name}\n`;
+                    }
+                    
+                    report += `\n`;
+                }
+                
+                resultDiv.textContent = report;
+                resultDiv.className = 'result success';
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `خطأ في اختبار الحساب: ${error.message}`;
+            }
+        }
+        
+        // مقارنة النتائج
+        async function compareResults() {
+            const resultDiv = document.getElementById('compare-result');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'جاري مقارنة النتائج...';
+            
+            try {
+                const students = await getStudents();
+                const grades = await getGrades();
+                
+                if (students.length === 0) {
+                    resultDiv.className = 'result warning';
+                    resultDiv.textContent = 'لا توجد بيانات للمقارنة';
+                    return;
+                }
+                
+                let passedCount = 0;
+                let failedCount = 0;
+                let totalPercentage = 0;
+                let studentsWithGrades = 0;
+                
+                let report = `=== مقارنة النتائج ===\n\n`;
+                
+                for (const student of students) {
+                    const finalGrade = await calculateStudentFinalGrade(
+                        student.id, grades, 'both', 
+                        student.studentGrade, student.studentSection
+                    );
+                    
+                    if (finalGrade !== null) {
+                        studentsWithGrades++;
+                        const gradeValue = parseFloat(finalGrade);
+                        totalPercentage += gradeValue;
+                        
+                        if (gradeValue >= 50) {
+                            passedCount++;
+                        } else {
+                            failedCount++;
+                        }
+                    }
+                }
+                
+                const averagePercentage = studentsWithGrades > 0 ? (totalPercentage / studentsWithGrades).toFixed(2) : 0;
+                const successRate = students.length > 0 ? ((passedCount / students.length) * 100).toFixed(1) : 0;
+                
+                report += `إجمالي الطلاب: ${students.length}\n`;
+                report += `الطلاب مع درجات: ${studentsWithGrades}\n`;
+                report += `الطلاب الناجحون: ${passedCount}\n`;
+                report += `الطلاب الراسبون: ${failedCount}\n`;
+                report += `المتوسط العام: ${averagePercentage}%\n`;
+                report += `معدل النجاح: ${successRate}%\n\n`;
+                
+                if (passedCount === 0 && studentsWithGrades > 0) {
+                    report += `⚠️ تحذير: جميع الطلاب راسبون!\n`;
+                    report += `هذا يشير إلى مشكلة في حساب الدرجات أو في البيانات.\n`;
+                    resultDiv.className = 'result error';
+                } else if (studentsWithGrades === 0) {
+                    report += `⚠️ تحذير: لا توجد درجات للطلاب!\n`;
+                    report += `يرجى إضافة البيانات التجريبية.\n`;
+                    resultDiv.className = 'result warning';
+                } else {
+                    report += `✅ النتائج تبدو طبيعية.\n`;
+                    resultDiv.className = 'result success';
+                }
+                
+                resultDiv.textContent = report;
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `خطأ في المقارنة: ${error.message}`;
+            }
+        }
+        
+        // تهيئة النظام عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            initDatabase();
+        });
+    </script>
+</body>
+</html>

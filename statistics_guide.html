@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل شاشة الإحصائيات التفصيلية</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #667eea;
+            margin-top: 25px;
+        }
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ffeaa7;
+            margin: 15px 0;
+        }
+        .highlight h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .feature-card.overview {
+            border-left-color: #667eea;
+        }
+        .feature-card.distribution {
+            border-left-color: #28a745;
+        }
+        .feature-card.analysis {
+            border-left-color: #17a2b8;
+        }
+        .feature-card.recommendations {
+            border-left-color: #fd7e14;
+        }
+        .feature-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .stats-table th,
+        .stats-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: center;
+        }
+        .stats-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        .grade-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        .grade-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .grade-acceptable {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .grade-weak {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+        }
+        .step-list li {
+            counter-increment: step-counter;
+            padding: 15px;
+            margin: 10px 0;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+            position: relative;
+            padding-right: 50px;
+        }
+        .step-list li:before {
+            content: counter(step-counter);
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background: #17a2b8;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .tip-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .tip-box h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+        .warning-box {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .warning-box h4 {
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+        .code-example {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📈 دليل شاشة الإحصائيات التفصيلية</h1>
+        
+        <div class="section">
+            <h2>🎯 نظرة عامة</h2>
+            <p>شاشة الإحصائيات التفصيلية هي أداة تحليل شاملة تقدم رؤى عميقة حول أداء الطلاب والاتجاهات التعليمية. تم تصميمها لتساعد المعلمين والإداريين على اتخاذ قرارات مدروسة لتحسين العملية التعليمية.</p>
+            
+            <div class="highlight">
+                <h4>🏆 الهدف الرئيسي</h4>
+                <p>تحويل البيانات الخام إلى معلومات قابلة للتنفيذ مع توصيات عملية لتحسين الأداء التعليمي.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 المكونات الرئيسية</h2>
+            <div class="feature-grid">
+                <div class="feature-card overview">
+                    <div class="feature-title">
+                        <span>📊</span>
+                        بطاقات النظرة العامة
+                    </div>
+                    <div class="feature-description">
+                        ست بطاقات تفاعلية تعرض الإحصائيات الأساسية بشكل مرئي وجذاب مع أيقونات ملونة وأرقام واضحة.
+                    </div>
+                </div>
+
+                <div class="feature-card distribution">
+                    <div class="feature-title">
+                        <span>📈</span>
+                        توزيع التقديرات
+                    </div>
+                    <div class="feature-description">
+                        مخططات بيانية تفاعلية تُظهر توزيع الطلاب على التقديرات المختلفة مع نسب مئوية وأشرطة تقدم ملونة.
+                    </div>
+                </div>
+
+                <div class="feature-card analysis">
+                    <div class="feature-title">
+                        <span>🔍</span>
+                        تحليل الأداء
+                    </div>
+                    <div class="feature-description">
+                        مخططات متقدمة لتحليل الأداء حسب الصف والشعبة، واتجاهات التحسن أو التراجع بين الفصلين.
+                    </div>
+                </div>
+
+                <div class="feature-card recommendations">
+                    <div class="feature-title">
+                        <span>💡</span>
+                        التوصيات الذكية
+                    </div>
+                    <div class="feature-description">
+                        تحليل ذكي يحدد نقاط القوة والضعف تلقائياً ويقدم توصيات عملية لتحسين الأداء التعليمي.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 بطاقات النظرة العامة</h2>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>البطاقة</th>
+                        <th>الوصف</th>
+                        <th>الأيقونة</th>
+                        <th>اللون</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>إجمالي الطلاب</strong></td>
+                        <td>العدد الكلي للطلاب في النطاق المحدد</td>
+                        <td>👥</td>
+                        <td style="background: #667eea; color: white;">أزرق</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الطلاب الناجحون</strong></td>
+                        <td>عدد الطلاب الذين حققوا 50% فأكثر</td>
+                        <td>✅</td>
+                        <td style="background: #28a745; color: white;">أخضر</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الطلاب الراسبون</strong></td>
+                        <td>عدد الطلاب الذين حصلوا على أقل من 50%</td>
+                        <td>❌</td>
+                        <td style="background: #dc3545; color: white;">أحمر</td>
+                    </tr>
+                    <tr>
+                        <td><strong>معدل النجاح</strong></td>
+                        <td>النسبة المئوية للطلاب الناجحين</td>
+                        <td>📈</td>
+                        <td style="background: #17a2b8; color: white;">فيروزي</td>
+                    </tr>
+                    <tr>
+                        <td><strong>المتوسط العام</strong></td>
+                        <td>متوسط درجات جميع الطلاب</td>
+                        <td>📊</td>
+                        <td style="background: #fd7e14; color: white;">برتقالي</td>
+                    </tr>
+                    <tr>
+                        <td><strong>أعلى درجة</strong></td>
+                        <td>أعلى درجة محققة في النطاق المحدد</td>
+                        <td>🏆</td>
+                        <td style="background: #ffc107; color: black;">أصفر</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🎨 نظام التقديرات والألوان</h2>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>التقدير</th>
+                        <th>المستوى</th>
+                        <th>النطاق</th>
+                        <th>اللون</th>
+                        <th>الأيقونة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="grade-excellent">
+                        <td><strong>ممتاز</strong></td>
+                        <td>A</td>
+                        <td>90-100%</td>
+                        <td>أخضر فاتح</td>
+                        <td>🏆</td>
+                    </tr>
+                    <tr class="grade-good">
+                        <td><strong>جيد جداً</strong></td>
+                        <td>B</td>
+                        <td>80-89%</td>
+                        <td>فيروزي فاتح</td>
+                        <td>⭐</td>
+                    </tr>
+                    <tr class="grade-good">
+                        <td><strong>جيد</strong></td>
+                        <td>C</td>
+                        <td>70-79%</td>
+                        <td>أزرق فاتح</td>
+                        <td>👍</td>
+                    </tr>
+                    <tr class="grade-acceptable">
+                        <td><strong>مقبول</strong></td>
+                        <td>D</td>
+                        <td>60-69%</td>
+                        <td>أصفر فاتح</td>
+                        <td>✅</td>
+                    </tr>
+                    <tr class="grade-acceptable">
+                        <td><strong>ضعيف</strong></td>
+                        <td>E</td>
+                        <td>50-59%</td>
+                        <td>برتقالي فاتح</td>
+                        <td>⚠️</td>
+                    </tr>
+                    <tr class="grade-weak">
+                        <td><strong>راسب</strong></td>
+                        <td>F</td>
+                        <td>أقل من 50%</td>
+                        <td>أحمر فاتح</td>
+                        <td>❌</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📝 خطوات الاستخدام التفصيلية</h2>
+            <ol class="step-list">
+                <li>
+                    <strong>الوصول إلى الشاشة:</strong><br>
+                    انقر على تبويب "الإحصائيات" في الشريط العلوي للنظام
+                </li>
+                <li>
+                    <strong>تطبيق الفلاتر:</strong><br>
+                    اختر الصف والشعبة والفصل المطلوب تحليله، أو اتركها فارغة لعرض جميع البيانات
+                </li>
+                <li>
+                    <strong>مراجعة النظرة العامة:</strong><br>
+                    اطلع على البطاقات الست في الأعلى للحصول على فهم سريع للوضع العام
+                </li>
+                <li>
+                    <strong>تحليل توزيع التقديرات:</strong><br>
+                    راجع المخطط البياني لفهم كيفية توزيع الطلاب على التقديرات المختلفة
+                </li>
+                <li>
+                    <strong>دراسة مخططات الأداء:</strong><br>
+                    اطلع على مخططات الأداء حسب الصف واتجاهات التحسن أو التراجع
+                </li>
+                <li>
+                    <strong>قراءة التحليل الذكي:</strong><br>
+                    راجع نقاط القوة والضعف والتوصيات المقترحة من النظام
+                </li>
+                <li>
+                    <strong>مراجعة الجدول المفصل:</strong><br>
+                    اطلع على تفاصيل كل طالب مع إمكانية الترتيب والفلترة
+                </li>
+                <li>
+                    <strong>تصدير البيانات:</strong><br>
+                    انقر على "تصدير البيانات" لحفظ الإحصائيات بصيغة CSV
+                </li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🔧 الفلاتر والتخصيص</h2>
+            <h3>أنواع الفلاتر المتاحة:</h3>
+            <ul>
+                <li><strong>فلتر الصف:</strong> اختيار صف محدد أو جميع الصفوف</li>
+                <li><strong>فلتر الشعبة:</strong> تحديد شعبة معينة أو جميع الشعب</li>
+                <li><strong>فلتر الفصل:</strong> التركيز على فصل دراسي محدد أو كلا الفصلين</li>
+            </ul>
+            
+            <div class="tip-box">
+                <h4>💡 نصيحة مهمة</h4>
+                <p>استخدم الفلاتر للحصول على تحليل مركز. مثلاً، اختر صف وشعبة محددين لمقارنة أدائهما مع المتوسط العام.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 فهم التحليل الذكي</h2>
+            <h3>نقاط القوة:</h3>
+            <ul>
+                <li>نسبة عالية من الطلاب المتفوقين (20% أو أكثر)</li>
+                <li>معدل نجاح ممتاز (85% أو أكثر)</li>
+                <li>توزيع متوازن للتقديرات</li>
+            </ul>
+            
+            <h3>نقاط الضعف:</h3>
+            <ul>
+                <li>نسبة رسوب عالية (20% أو أكثر)</li>
+                <li>نسبة عالية من الطلاب ذوي الأداء الضعيف</li>
+                <li>فجوة كبيرة في الأداء بين الفصلين</li>
+            </ul>
+            
+            <h3>التوصيات العملية:</h3>
+            <ul>
+                <li>تنظيم دروس تقوية للطلاب الراسبين</li>
+                <li>إعداد برامج إثرائية للطلاب المتفوقين</li>
+                <li>مراجعة طرق التدريس والتقييم</li>
+                <li>برامج دعم إضافية للطلاب ذوي الأداء الضعيف</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>📤 التصدير والمشاركة</h2>
+            <h3>ميزات التصدير:</h3>
+            <ul>
+                <li><strong>تصدير شامل:</strong> جميع البيانات المعروضة في الجدول</li>
+                <li><strong>تسمية ذكية:</strong> اسم الملف يتضمن الفلاتر المطبقة والتاريخ</li>
+                <li><strong>صيغة CSV:</strong> متوافقة مع Excel وجميع برامج الجداول</li>
+                <li><strong>ترميز UTF-8:</strong> دعم كامل للنصوص العربية</li>
+            </ul>
+            
+            <div class="code-example">
+مثال على اسم ملف مُصدَّر:
+إحصائيات_الطلاب_الأول_أ_2024-01-15.csv
+            </div>
+        </div>
+
+        <div class="tip-box">
+            <h4>💡 نصائح للاستخدام الأمثل</h4>
+            <ul>
+                <li>راجع الإحصائيات بانتظام لمتابعة تطور الأداء</li>
+                <li>استخدم الفلاتر لمقارنة أداء الصفوف والشعب المختلفة</li>
+                <li>اطبع التوصيات واعرضها على فريق التدريس</li>
+                <li>احفظ نسخ من الإحصائيات لمقارنتها مع فترات سابقة</li>
+                <li>استخدم البيانات المُصدَّرة لإنشاء تقارير مخصصة</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <h4>⚠️ ملاحظات مهمة</h4>
+            <ul>
+                <li>تأكد من إدخال درجات جميع الطلاب قبل مراجعة الإحصائيات</li>
+                <li>الإحصائيات تعتمد على البيانات المدخلة في النظام</li>
+                <li>التوصيات الذكية هي اقتراحات عامة وقد تحتاج تخصيص</li>
+                <li>راجع دقة البيانات قبل اتخاذ قرارات مهمة</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding: 20px; background: #e8f4fd; border-radius: 10px;">
+            <h3 style="color: #0d47a1; margin-bottom: 15px;">🎯 الهدف النهائي</h3>
+            <p style="font-size: 16px; color: #495057;">
+                تمكين المعلمين والإداريين من اتخاذ قرارات مدروسة<br>
+                لتحسين العملية التعليمية وزيادة معدلات النجاح
+            </p>
+        </div>
+    </div>
+</body>
+</html>

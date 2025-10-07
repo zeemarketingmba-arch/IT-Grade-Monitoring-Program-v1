@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء نموذج Excel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            text-align: center;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            color: white;
+        }
+        .btn-primary { background: #007bff; }
+        .btn-success { background: #28a745; }
+        .btn-info { background: #17a2b8; }
+    </style>
+</head>
+<body>
+    <h1>إنشاء نماذج Excel لبيانات الطلاب</h1>
+    
+    <button class="btn-primary" onclick="createSimpleTemplate()">
+        📊 إنشاء نموذج Excel بسيط
+    </button>
+    
+    <button class="btn-success" onclick="createAdvancedTemplate()">
+        📋 إنشاء نموذج Excel مع التعليمات
+    </button>
+    
+    <button class="btn-info" onclick="createSampleData()">
+        📄 إنشاء نموذج مع بيانات تجريبية
+    </button>
+
+    <script>
+        function createSimpleTemplate() {
+            // إنشاء workbook جديد
+            const wb = XLSX.utils.book_new();
+            
+            // إنشاء البيانات
+            const data = [
+                ['اسم الطالب', 'الصف', 'الشعبة']
+            ];
+            
+            // إضافة 25 صف فارغ
+            for (let i = 0; i < 25; i++) {
+                data.push(['', '', '']);
+            }
+            
+            // إنشاء worksheet
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            
+            // تحديد عرض الأعمدة
+            ws['!cols'] = [
+                { wch: 25 }, // عرض عمود اسم الطالب
+                { wch: 15 }, // عرض عمود الصف
+                { wch: 10 }  // عرض عمود الشعبة
+            ];
+            
+            // تنسيق رأس الجدول
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "4472C4" } },
+                alignment: { horizontal: "center", vertical: "center" }
+            };
+            
+            // تطبيق التنسيق على رأس الجدول
+            ws['A1'].s = headerStyle;
+            ws['B1'].s = headerStyle;
+            ws['C1'].s = headerStyle;
+            
+            // إضافة الـ worksheet إلى الـ workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'بيانات الطلاب');
+            
+            // تحميل الملف
+            XLSX.writeFile(wb, 'نموذج_بيانات_الطلاب_بسيط.xlsx');
+        }
+
+        function createAdvancedTemplate() {
+            // إنشاء workbook جديد
+            const wb = XLSX.utils.book_new();
+            
+            // إنشاء ورقة التعليمات
+            const instructionsData = [
+                ['تعليمات استخدام نموذج بيانات الطلاب'],
+                [''],
+                ['الخطوات المطلوبة:'],
+                ['1. اكتب اسم الطالب كاملاً في العمود الأول'],
+                ['2. اختر الصف من القائمة التالية:'],
+                ['   الأول، الثاني، الثالث، الرابع، الخامس، السادس، السابع، الثامن، التاسع، العاشر، الحادي عشر، الثاني عشر'],
+                ['3. اختر الشعبة من القائمة التالية:'],
+                ['   أ، ب، ج، د، هـ'],
+                ['4. لا تترك خلايا فارغة في الأعمدة المطلوبة'],
+                ['5. تأكد من كتابة الصف والشعبة بالضبط كما هو موضح'],
+                [''],
+                ['أمثلة صحيحة:'],
+                ['اسم الطالب', 'الصف', 'الشعبة'],
+                ['أحمد محمد علي', 'الأول', 'أ'],
+                ['فاطمة أحمد حسن', 'الثاني', 'ب'],
+                ['محمد علي سالم', 'الثالث', 'ج'],
+                ['نور الدين أحمد', 'الأول', 'أ'],
+                ['سارة محمد عبدالله', 'الثاني', 'ب'],
+                [''],
+                ['ملاحظات مهمة:'],
+                ['• بعد ملء البيانات، انتقل إلى ورقة "بيانات الطلاب"'],
+                ['• احفظ الملف بصيغة Excel (.xlsx)'],
+                ['• تأكد من عدم وجود أخطاء إملائية في أسماء الصفوف والشعب'],
+                ['• يمكنك إضافة المزيد من الصفوف حسب الحاجة']
+            ];
+            
+            const instructionsWs = XLSX.utils.aoa_to_sheet(instructionsData);
+            
+            // تنسيق ورقة التعليمات
+            instructionsWs['!cols'] = [{ wch: 60 }, { wch: 15 }, { wch: 10 }];
+            
+            // تنسيق العنوان الرئيسي
+            if (instructionsWs['A1']) {
+                instructionsWs['A1'].s = {
+                    font: { bold: true, size: 16, color: { rgb: "FFFFFF" } },
+                    fill: { fgColor: { rgb: "D70040" } },
+                    alignment: { horizontal: "center", vertical: "center" }
+                };
+            }
+            
+            // إنشاء ورقة البيانات
+            const dataSheet = [
+                ['اسم الطالب', 'الصف', 'الشعبة']
+            ];
+            
+            // إضافة 30 صف فارغ
+            for (let i = 0; i < 30; i++) {
+                dataSheet.push(['', '', '']);
+            }
+            
+            const dataWs = XLSX.utils.aoa_to_sheet(dataSheet);
+            
+            // تحديد عرض الأعمدة
+            dataWs['!cols'] = [
+                { wch: 25 }, // عرض عمود اسم الطالب
+                { wch: 15 }, // عرض عمود الصف
+                { wch: 10 }  // عرض عمود الشعبة
+            ];
+            
+            // تنسيق رأس الجدول
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "4472C4" } },
+                alignment: { horizontal: "center", vertical: "center" }
+            };
+            
+            // تطبيق التنسيق على رأس الجدول
+            dataWs['A1'].s = headerStyle;
+            dataWs['B1'].s = headerStyle;
+            dataWs['C1'].s = headerStyle;
+            
+            // إضافة الأوراق إلى الـ workbook
+            XLSX.utils.book_append_sheet(wb, instructionsWs, 'التعليمات');
+            XLSX.utils.book_append_sheet(wb, dataWs, 'بيانات الطلاب');
+            
+            // تحميل الملف
+            XLSX.writeFile(wb, 'نموذج_بيانات_الطلاب_مع_التعليمات.xlsx');
+        }
+
+        function createSampleData() {
+            // إنشاء workbook جديد
+            const wb = XLSX.utils.book_new();
+         
+            
+            // إضافة صفوف فارغة للتوسع
+            for (let i = 0; i < 15; i++) {
+                sampleData.push(['', '', '']);
+            }
+            
+            const ws = XLSX.utils.aoa_to_sheet(sampleData);
+            
+            // تحديد عرض الأعمدة
+            ws['!cols'] = [
+                { wch: 25 }, // عرض عمود اسم الطالب
+                { wch: 15 }, // عرض عمود الصف
+                { wch: 10 }  // عرض عمود الشعبة
+            ];
+            
+            // تنسيق رأس الجدول
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "28A745" } },
+                alignment: { horizontal: "center", vertical: "center" }
+            };
+            
+            // تطبيق التنسيق على رأس الجدول
+            ws['A1'].s = headerStyle;
+            ws['B1'].s = headerStyle;
+            ws['C1'].s = headerStyle;
+            
+            // إضافة الـ worksheet إلى الـ workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'بيانات الطلاب');
+            
+            // تحميل الملف
+            XLSX.writeFile(wb, 'نموذج_بيانات_الطلاب_مع_أمثلة.xlsx');
+        }
+    </script>
+</body>
+</html>

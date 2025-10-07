@@ -1,0 +1,64 @@
+{
+  "students": [
+    {
+      "studentName": "أحمد محمد علي",
+      "studentGrade": "الأول",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "فاطمة أحمد حسن",
+      "studentGrade": "الأول",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "محمد علي سالم",
+      "studentGrade": "الأول",
+      "studentSection": "ب"
+    },
+    {
+      "studentName": "نور الدين أحمد",
+      "studentGrade": "الأول",
+      "studentSection": "ب"
+    },
+    {
+      "studentName": "سارة محمد عبدالله",
+      "studentGrade": "الثاني",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "عبدالرحمن علي محمد",
+      "studentGrade": "الثاني",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "مريم أحمد سالم",
+      "studentGrade": "الثاني",
+      "studentSection": "ب"
+    },
+    {
+      "studentName": "يوسف محمد حسن",
+      "studentGrade": "الثاني",
+      "studentSection": "ب"
+    },
+    {
+      "studentName": "زينب علي أحمد",
+      "studentGrade": "الثالث",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "عمر محمد عبدالله",
+      "studentGrade": "الثالث",
+      "studentSection": "أ"
+    },
+    {
+      "studentName": "ليلى أحمد محمد",
+      "studentGrade": "الثالث",
+      "studentSection": "ب"
+    },
+    {
+      "studentName": "حسام علي سالم",
+      "studentGrade": "الثالث",
+      "studentSection": "ب"
+    }
+  ]
+}

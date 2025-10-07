@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات الطباعة</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .settings-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+        .settings-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+        }
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        .preview-section {
+            background: #e8f4fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #17a2b8;
+        }
+        .preview-section h3 {
+            color: #0c5460;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .preview-box {
+            background: white;
+            border: 2px solid #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 300px;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .preview-header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .preview-content {
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 10px;
+        }
+        .preview-table th,
+        .preview-table td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
+        }
+        .preview-table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        .preview-footer {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8px;
+            border-top: 1px solid #000;
+            padding-top: 5px;
+        }
+        .buttons-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 12px 25px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .paper-size-info {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #ffeaa7;
+        }
+        .paper-size-info h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .size-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .size-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #ffc107;
+        }
+        .size-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .size-dimensions {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ إعدادات الطباعة</h1>
+        
+        <!-- إعدادات الورق -->
+        <div class="settings-section">
+            <h3>📄 إعدادات الورق</h3>
+            <div class="form-group">
+                <label for="paper-size">حجم الورق:</label>
+                <select id="paper-size" onchange="updatePreview()">
+                    <option value="A4">A4 (210 × 297 مم)</option>
+                    <option value="A3">A3 (297 × 420 مم)</option>
+                    <option value="Letter">Letter (216 × 279 مم)</option>
+                    <option value="Legal">Legal (216 × 356 مم)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="orientation">اتجاه الورق:</label>
+                <select id="orientation" onchange="updatePreview()">
+                    <option value="portrait">عمودي (Portrait)</option>
+                    <option value="landscape">أفقي (Landscape)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="margins">الهوامش:</label>
+                <select id="margins" onchange="updatePreview()">
+                    <option value="12mm">ضيقة جداً (12 مم) - موفرة للورق</option>
+                    <option value="15mm">ضيقة (15 مم) - رسمية</option>
+                    <option value="20mm">عادية (20 مم)</option>
+                    <option value="25mm">واسعة (25 مم)</option>
+                    <option value="30mm">واسعة جداً (30 مم)</option>
+                </select>
+            </div>
+            
+            <div class="paper-size-info">
+                <h4>أحجام الورق المدعومة:</h4>
+                <div class="size-grid">
+                    <div class="size-item">
+                        <div class="size-name">A4</div>
+                        <div class="size-dimensions">210 × 297 مم</div>
+                    </div>
+                    <div class="size-item">
+                        <div class="size-name">A3</div>
+                        <div class="size-dimensions">297 × 420 مم</div>
+                    </div>
+                    <div class="size-item">
+                        <div class="size-name">Letter</div>
+                        <div class="size-dimensions">216 × 279 مم</div>
+                    </div>
+                    <div class="size-item">
+                        <div class="size-name">Legal</div>
+                        <div class="size-dimensions">216 × 356 مم</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- إعدادات المحتوى -->
+        <div class="settings-section">
+            <h3>📝 إعدادات المحتوى</h3>
+            <div class="form-group">
+                <label for="font-size">حجم الخط:</label>
+                <select id="font-size" onchange="updatePreview()">
+                    <option value="8pt">ضيق جداً (8pt) - موفر للورق</option>
+                    <option value="9pt">ضيق (9pt) - رسمي</option>
+                    <option value="10pt">صغير (10pt)</option>
+                    <option value="11pt">عادي صغير (11pt)</option>
+                    <option value="12pt">عادي (12pt)</option>
+                    <option value="14pt">كبير (14pt)</option>
+                    <option value="16pt">كبير جداً (16pt)</option>
+                </select>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="include-header" checked onchange="updatePreview()">
+                <label for="include-header">تضمين رأس الصفحة</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="include-footer" checked onchange="updatePreview()">
+                <label for="include-footer">تضمين تذييل الصفحة</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="include-date" checked onchange="updatePreview()">
+                <label for="include-date">تضمين التاريخ</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="include-logo" onchange="updatePreview()">
+                <label for="include-logo">تضمين شعار المؤسسة</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="official-format" onchange="updatePreview()">
+                <label for="official-format">تنسيق رسمي حكومي</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="compact-mode" onchange="updatePreview()">
+                <label for="compact-mode">وضع الطباعة الضيقة</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="color-grades" checked onchange="updatePreview()">
+                <label for="color-grades">ألوان تمييزية للدرجات</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="hijri-date" checked onchange="updatePreview()">
+                <label for="hijri-date">تضمين التاريخ الهجري</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="document-number" checked onchange="updatePreview()">
+                <label for="document-number">رقم الوثيقة التلقائي</label>
+            </div>
+        </div>
+
+        <!-- معاينة الطباعة -->
+        <div class="preview-section">
+            <h3>👁️ معاينة الطباعة</h3>
+            <div id="print-preview" class="preview-box">
+                <div class="preview-header">
+                    <h2>مديرية التربية والتعليم</h2>
+                    <h3>اسم المدرسة</h3>
+                    <h1>عنوان التقرير</h1>
+                    <p><strong>المادة:</strong> تقنية المعلومات</p>
+                    <p id="preview-date"><strong>التاريخ:</strong> 2024/01/15</p>
+                </div>
+                
+                <div class="preview-content">
+                    <table class="preview-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الطالب</th>
+                                <th>الصف</th>
+                                <th>الدرجة</th>
+                                <th>التقدير</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>أحمد محمد علي</td>
+                                <td>الأول</td>
+                                <td>95</td>
+                                <td>ممتاز</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>فاطمة أحمد حسن</td>
+                                <td>الأول</td>
+                                <td>88</td>
+                                <td>جيد جداً</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>محمد علي سالم</td>
+                                <td>الأول</td>
+                                <td>76</td>
+                                <td>جيد</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="preview-footer" class="preview-footer">
+                    <p>تم إنشاء هذا التقرير بواسطة نظام رصد درجات الطلاب - 2024/01/15</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="buttons-section">
+            <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+            <button class="btn btn-success" onclick="testPrint()">اختبار الطباعة</button>
+            <button class="btn btn-secondary" onclick="resetSettings()">إعادة تعيين</button>
+        </div>
+    </div>
+
+    <script>
+        // تحميل الإعدادات المحفوظة المحسنة
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('printSettings');
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                document.getElementById('paper-size').value = settings.paperSize || 'A4';
+                document.getElementById('orientation').value = settings.orientation || 'portrait';
+                document.getElementById('margins').value = settings.margins || '15mm';
+                document.getElementById('font-size').value = settings.fontSize || '9pt';
+                document.getElementById('include-header').checked = settings.includeHeader !== false;
+                document.getElementById('include-footer').checked = settings.includeFooter !== false;
+                document.getElementById('include-date').checked = settings.includeDate !== false;
+                document.getElementById('include-logo').checked = settings.includeLogo === true;
+                document.getElementById('official-format').checked = settings.officialFormat === true;
+                document.getElementById('compact-mode').checked = settings.compactMode === true;
+                document.getElementById('color-grades').checked = settings.colorGrades !== false;
+                document.getElementById('hijri-date').checked = settings.hijriDate !== false;
+                document.getElementById('document-number').checked = settings.documentNumber !== false;
+            } else {
+                // إعدادات افتراضية محسنة للطباعة الرسمية
+                document.getElementById('margins').value = '15mm';
+                document.getElementById('font-size').value = '9pt';
+                document.getElementById('official-format').checked = true;
+                document.getElementById('compact-mode').checked = true;
+                document.getElementById('color-grades').checked = true;
+                document.getElementById('hijri-date').checked = true;
+                document.getElementById('document-number').checked = true;
+            }
+            updatePreview();
+        }
+
+        // تحديث المعاينة
+        function updatePreview() {
+            const preview = document.getElementById('print-preview');
+            const fontSize = document.getElementById('font-size').value;
+            const includeHeader = document.getElementById('include-header').checked;
+            const includeFooter = document.getElementById('include-footer').checked;
+            const includeDate = document.getElementById('include-date').checked;
+            
+            // تطبيق حجم الخط
+            preview.style.fontSize = fontSize;
+            
+            // إظهار/إخفاء العناصر
+            const header = preview.querySelector('.preview-header');
+            const footer = preview.querySelector('.preview-footer');
+            const dateElement = preview.querySelector('#preview-date');
+            
+            header.style.display = includeHeader ? 'block' : 'none';
+            footer.style.display = includeFooter ? 'block' : 'none';
+            dateElement.style.display = includeDate ? 'block' : 'none';
+        }
+
+        // حفظ الإعدادات المحسنة
+        function saveSettings() {
+            const settings = {
+                paperSize: document.getElementById('paper-size').value,
+                orientation: document.getElementById('orientation').value,
+                margins: document.getElementById('margins').value,
+                fontSize: document.getElementById('font-size').value,
+                includeHeader: document.getElementById('include-header').checked,
+                includeFooter: document.getElementById('include-footer').checked,
+                includeDate: document.getElementById('include-date').checked,
+                includeLogo: document.getElementById('include-logo').checked,
+                officialFormat: document.getElementById('official-format').checked,
+                compactMode: document.getElementById('compact-mode').checked,
+                colorGrades: document.getElementById('color-grades').checked,
+                hijriDate: document.getElementById('hijri-date').checked,
+                documentNumber: document.getElementById('document-number').checked
+            };
+
+            localStorage.setItem('printSettings', JSON.stringify(settings));
+
+            // عرض رسالة تأكيد محسنة
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed; top: 20px; right: 20px; z-index: 1000;
+                background: #28a745; color: white; padding: 15px 20px;
+                border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                font-weight: bold;
+            `;
+            message.textContent = '✅ تم حفظ إعدادات الطباعة المحسنة بنجاح!';
+            document.body.appendChild(message);
+
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.parentNode.removeChild(message);
+                }
+            }, 3000);
+        }
+
+        // اختبار الطباعة
+        function testPrint() {
+            const testContent = `
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>اختبار الطباعة</title>
+                    <style>
+                        @page {
+                            size: ${document.getElementById('paper-size').value} ${document.getElementById('orientation').value};
+                            margin: ${document.getElementById('margins').value};
+                        }
+                        body {
+                            font-family: Arial, sans-serif;
+                            font-size: ${document.getElementById('font-size').value};
+                            direction: rtl;
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${document.getElementById('print-preview').innerHTML}
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(testContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // إعادة تعيين الإعدادات
+        function resetSettings() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات؟')) {
+                localStorage.removeItem('printSettings');
+                document.getElementById('paper-size').value = 'A4';
+                document.getElementById('orientation').value = 'portrait';
+                document.getElementById('margins').value = '20mm';
+                document.getElementById('font-size').value = '12pt';
+                document.getElementById('include-header').checked = true;
+                document.getElementById('include-footer').checked = true;
+                document.getElementById('include-date').checked = true;
+                document.getElementById('include-logo').checked = false;
+                updatePreview();
+                alert('تم إعادة تعيين الإعدادات!');
+            }
+        }
+
+        // تحميل الإعدادات عند تحميل الصفحة
+        window.onload = loadSettings;
+    </script>
+</body>
+</html>

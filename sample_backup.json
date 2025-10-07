@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "timestamp": "2024-07-20T10:30:00.000Z",
+  "data": {
+    "students": [
+      {
+        "id": 1,
+        "studentName": "أحمد محمد علي",
+        "studentGrade": "الأول",
+        "studentSection": "أ",
+        "createdAt": "2024-07-20T08:00:00.000Z"
+      },
+      {
+        "id": 2,
+        "studentName": "فاطمة أحمد حسن",
+        "studentGrade": "الأول",
+        "studentSection": "أ",
+        "createdAt": "2024-07-20T08:05:00.000Z"
+      },
+      {
+        "id": 3,
+        "studentName": "محمد علي سالم",
+        "studentGrade": "الثاني",
+        "studentSection": "ب",
+        "createdAt": "2024-07-20T08:10:00.000Z"
+      }
+    ],
+    "settings": {
+      "directorateName": "مديرية التربية والتعليم - الرياض",
+      "schoolName": "مدرسة الأمل الثانوية",
+      "supervisorName": "أ. محمد أحمد السالم",
+      "teacherName": "أ. فاطمة علي الأحمد",
+      "academicYear": "2024-2025",
+      "semester": "الأول",
+      "subjectName": "تقنية المعلومات"
+    }
+  }
+}

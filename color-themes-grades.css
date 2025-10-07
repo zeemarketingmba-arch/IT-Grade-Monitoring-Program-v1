@@ -1,0 +1,302 @@
+/* مجموعات ألوان مختلفة لجدول توزيع الدرجات */
+
+/* ========================================
+   المجموعة الأولى: الألوان الاحترافية (افتراضي)
+   ======================================== */
+.theme-professional .grade-excellent {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+    color: #ffffff !important;
+}
+
+.theme-professional .grade-very-good {
+    background: linear-gradient(135deg, #007bff, #17a2b8) !important;
+    color: #ffffff !important;
+}
+
+.theme-professional .grade-good {
+    background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+    color: #212529 !important;
+}
+
+.theme-professional .grade-acceptable {
+    background: linear-gradient(135deg, #fd7e14, #e83e8c) !important;
+    color: #ffffff !important;
+}
+
+.theme-professional .grade-weak {
+    background: linear-gradient(135deg, #dc3545, #6f42c1) !important;
+    color: #ffffff !important;
+}
+
+.theme-professional .grade-fail {
+    background: linear-gradient(135deg, #6c757d, #495057) !important;
+    color: #ffffff !important;
+}
+
+/* ========================================
+   المجموعة الثانية: ألوان الطبيعة
+   ======================================== */
+.theme-nature .grade-excellent {
+    background: linear-gradient(135deg, #2ecc71, #27ae60) !important;
+    color: #ffffff !important;
+}
+
+.theme-nature .grade-very-good {
+    background: linear-gradient(135deg, #3498db, #2980b9) !important;
+    color: #ffffff !important;
+}
+
+.theme-nature .grade-good {
+    background: linear-gradient(135deg, #f39c12, #e67e22) !important;
+    color: #ffffff !important;
+}
+
+.theme-nature .grade-acceptable {
+    background: linear-gradient(135deg, #e67e22, #d35400) !important;
+    color: #ffffff !important;
+}
+
+.theme-nature .grade-weak {
+    background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+    color: #ffffff !important;
+}
+
+.theme-nature .grade-fail {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d) !important;
+    color: #ffffff !important;
+}
+
+/* ========================================
+   المجموعة الثالثة: ألوان المحيط
+   ======================================== */
+.theme-ocean .grade-excellent {
+    background: linear-gradient(135deg, #00b894, #00cec9) !important;
+    color: #ffffff !important;
+}
+
+.theme-ocean .grade-very-good {
+    background: linear-gradient(135deg, #0984e3, #74b9ff) !important;
+    color: #ffffff !important;
+}
+
+.theme-ocean .grade-good {
+    background: linear-gradient(135deg, #fdcb6e, #e17055) !important;
+    color: #2d3436 !important;
+}
+
+.theme-ocean .grade-acceptable {
+    background: linear-gradient(135deg, #fd79a8, #e84393) !important;
+    color: #ffffff !important;
+}
+
+.theme-ocean .grade-weak {
+    background: linear-gradient(135deg, #d63031, #74b9ff) !important;
+    color: #ffffff !important;
+}
+
+.theme-ocean .grade-fail {
+    background: linear-gradient(135deg, #636e72, #2d3436) !important;
+    color: #ffffff !important;
+}
+
+/* ========================================
+   المجموعة الرابعة: ألوان الغروب
+   ======================================== */
+.theme-sunset .grade-excellent {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7) !important;
+    color: #ffffff !important;
+}
+
+.theme-sunset .grade-very-good {
+    background: linear-gradient(135deg, #fd79a8, #fdcb6e) !important;
+    color: #2d3436 !important;
+}
+
+.theme-sunset .grade-good {
+    background: linear-gradient(135deg, #fdcb6e, #e17055) !important;
+    color: #2d3436 !important;
+}
+
+.theme-sunset .grade-acceptable {
+    background: linear-gradient(135deg, #e17055, #d63031) !important;
+    color: #ffffff !important;
+}
+
+.theme-sunset .grade-weak {
+    background: linear-gradient(135deg, #d63031, #74b9ff) !important;
+    color: #ffffff !important;
+}
+
+.theme-sunset .grade-fail {
+    background: linear-gradient(135deg, #2d3436, #636e72) !important;
+    color: #ffffff !important;
+}
+
+/* ========================================
+   المجموعة الخامسة: ألوان الربيع
+   ======================================== */
+.theme-spring .grade-excellent {
+    background: linear-gradient(135deg, #55efc4, #00b894) !important;
+    color: #2d3436 !important;
+}
+
+.theme-spring .grade-very-good {
+    background: linear-gradient(135deg, #81ecec, #00cec9) !important;
+    color: #2d3436 !important;
+}
+
+.theme-spring .grade-good {
+    background: linear-gradient(135deg, #ffeaa7, #fdcb6e) !important;
+    color: #2d3436 !important;
+}
+
+.theme-spring .grade-acceptable {
+    background: linear-gradient(135deg, #fab1a0, #e17055) !important;
+    color: #ffffff !important;
+}
+
+.theme-spring .grade-weak {
+    background: linear-gradient(135deg, #ff7675, #d63031) !important;
+    color: #ffffff !important;
+}
+
+.theme-spring .grade-fail {
+    background: linear-gradient(135deg, #b2bec3, #636e72) !important;
+    color: #ffffff !important;
+}
+
+/* ========================================
+   المجموعة السادسة: ألوان الليل
+   ======================================== */
+.theme-night .grade-excellent {
+    background: linear-gradient(135deg, #00b894, #00cec9) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(0, 184, 148, 0.5);
+}
+
+.theme-night .grade-very-good {
+    background: linear-gradient(135deg, #0984e3, #74b9ff) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(9, 132, 227, 0.5);
+}
+
+.theme-night .grade-good {
+    background: linear-gradient(135deg, #fdcb6e, #f39c12) !important;
+    color: #2d3436 !important;
+    box-shadow: 0 0 15px rgba(253, 203, 110, 0.5);
+}
+
+.theme-night .grade-acceptable {
+    background: linear-gradient(135deg, #e17055, #d63031) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(225, 112, 85, 0.5);
+}
+
+.theme-night .grade-weak {
+    background: linear-gradient(135deg, #d63031, #74b9ff) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(214, 48, 49, 0.5);
+}
+
+.theme-night .grade-fail {
+    background: linear-gradient(135deg, #2d3436, #636e72) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(45, 52, 54, 0.5);
+}
+
+/* تأثيرات خاصة للمجموعة الليلية */
+.theme-night .distribution-grid-table {
+    background: linear-gradient(135deg, #2d3436, #636e72);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+.theme-night .grade-symbols-row th {
+    background: linear-gradient(135deg, #2d3436, #636e72);
+    color: #ddd;
+}
+
+.theme-night .grade-counts-row td {
+    background: linear-gradient(135deg, #636e72, #2d3436);
+    color: #ffffff;
+}
+
+/* ========================================
+   أدوات تبديل المجموعات
+   ======================================== */
+.color-theme-selector {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.theme-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-button.professional {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.theme-button.nature {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+}
+
+.theme-button.ocean {
+    background: linear-gradient(135deg, #0984e3, #74b9ff);
+    color: white;
+}
+
+.theme-button.sunset {
+    background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+    color: #2d3436;
+}
+
+.theme-button.spring {
+    background: linear-gradient(135deg, #55efc4, #ffeaa7);
+    color: #2d3436;
+}
+
+.theme-button.night {
+    background: linear-gradient(135deg, #2d3436, #636e72);
+    color: white;
+}
+
+.theme-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.theme-button.active {
+    transform: scale(1.1);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+}
+
+/* تأثير موجة عند النقر */
+.theme-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+.theme-button:active::after {
+    width: 200px;
+    height: 200px;
+}

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إصلاح قاعدة البيانات</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            direction: rtl;
+            text-align: right;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .fix-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #c82333;
+        }
+        .success-btn {
+            background: #28a745;
+        }
+        .success-btn:hover {
+            background: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 إصلاح قاعدة البيانات</h1>
+        <p>إذا كنت تواجه مشاكل في قاعدة البيانات، استخدم الأدوات التالية لإصلاحها:</p>
+        
+        <div class="fix-section">
+            <h3>🔍 فحص قاعدة البيانات</h3>
+            <p>فحص حالة قاعدة البيانات والتحقق من وجود المشاكل</p>
+            <button class="success-btn" onclick="checkDatabase()">فحص قاعدة البيانات</button>
+        </div>
+        
+        <div class="fix-section">
+            <h3>🗑️ حذف قاعدة البيانات التالفة</h3>
+            <p><strong>تحذير:</strong> سيتم حذف جميع البيانات! تأكد من وجود نسخة احتياطية</p>
+            <button onclick="resetDatabase()">حذف وإعادة إنشاء قاعدة البيانات</button>
+        </div>
+        
+        <div class="fix-section">
+            <h3>🔄 إعادة تهيئة قاعدة البيانات</h3>
+            <p>إعادة تهيئة قاعدة البيانات مع الحفاظ على البيانات إن أمكن</p>
+            <button class="success-btn" onclick="reinitDatabase()">إعادة تهيئة قاعدة البيانات</button>
+        </div>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <!-- تضمين ملفات النظام -->
+    <script src="database.js"></script>
+    
+    <script>
+        let database;
+        
+        // فحص قاعدة البيانات
+        async function checkDatabase() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'جاري فحص قاعدة البيانات...';
+            
+            try {
+                // فحص دعم IndexedDB
+                if (!window.indexedDB) {
+                    throw new Error('المتصفح لا يدعم IndexedDB');
+                }
+                
+                let report = 'تقرير فحص قاعدة البيانات:\n\n';
+                report += '✅ IndexedDB مدعوم\n';
+                
+                // محاولة فتح قاعدة البيانات
+                database = new Database();
+                await database.init();
+                
+                report += '✅ تم فتح قاعدة البيانات بنجاح\n';
+                
+                // فحص الجداول
+                const tables = ['students', 'grades', 'subjects', 'examTypes', 'settings'];
+                for (const table of tables) {
+                    if (database.db.objectStoreNames.contains(table)) {
+                        report += `✅ جدول ${table} موجود\n`;
+                    } else {
+                        report += `❌ جدول ${table} مفقود\n`;
+                    }
+                }
+                
+                // فحص البيانات
+                const students = await database.getAllStudents();
+                report += `📊 عدد الطلاب: ${students.length}\n`;
+                
+                const grades = await database.getAllGrades();
+                report += `📊 عدد سجلات الدرجات: ${grades.length}\n`;
+                
+                resultDiv.className = 'result success';
+                resultDiv.textContent = report;
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `خطأ في فحص قاعدة البيانات:\n${error.message}\n\nيُنصح بحذف قاعدة البيانات وإعادة إنشائها.`;
+            }
+        }
+        
+        // حذف قاعدة البيانات
+        async function resetDatabase() {
+            const resultDiv = document.getElementById('result');
+            
+            if (!confirm('هل أنت متأكد من حذف قاعدة البيانات؟ سيتم فقدان جميع البيانات!')) {
+                return;
+            }
+            
+            resultDiv.className = 'result warning';
+            resultDiv.textContent = 'جاري حذف قاعدة البيانات...';
+            
+            try {
+                // إغلاق الاتصال الحالي
+                if (database && database.db) {
+                    database.db.close();
+                }
+                
+                // حذف قاعدة البيانات
+                const deleteRequest = indexedDB.deleteDatabase('StudentGradesDB');
+                
+                deleteRequest.onsuccess = async () => {
+                    resultDiv.textContent = 'تم حذف قاعدة البيانات. جاري إعادة الإنشاء...';
+                    
+                    try {
+                        // إعادة إنشاء قاعدة البيانات
+                        database = new Database();
+                        await database.init();
+                        
+                        resultDiv.className = 'result success';
+                        resultDiv.textContent = 'تم حذف وإعادة إنشاء قاعدة البيانات بنجاح!\n\nيمكنك الآن إضافة البيانات التجريبية أو استيراد بياناتك.';
+                        
+                    } catch (error) {
+                        resultDiv.className = 'result error';
+                        resultDiv.textContent = 'تم حذف قاعدة البيانات ولكن فشل في إعادة الإنشاء:\n' + error.message;
+                    }
+                };
+                
+                deleteRequest.onerror = () => {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'فشل في حذف قاعدة البيانات. جرب إغلاق جميع التبويبات وإعادة المحاولة.';
+                };
+                
+                deleteRequest.onblocked = () => {
+                    resultDiv.className = 'result warning';
+                    resultDiv.textContent = 'حذف قاعدة البيانات محجوب. يرجى إغلاق جميع التبويبات الأخرى للتطبيق وإعادة المحاولة.';
+                };
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'خطأ في حذف قاعدة البيانات: ' + error.message;
+            }
+        }
+        
+        // إعادة تهيئة قاعدة البيانات
+        async function reinitDatabase() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'جاري إعادة تهيئة قاعدة البيانات...';
+            
+            try {
+                // إغلاق الاتصال الحالي
+                if (database && database.db) {
+                    database.db.close();
+                }
+                
+                // إعادة تهيئة
+                database = new Database();
+                await database.init();
+                
+                resultDiv.className = 'result success';
+                resultDiv.textContent = 'تم إعادة تهيئة قاعدة البيانات بنجاح!';
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'فشل في إعادة تهيئة قاعدة البيانات:\n' + error.message + '\n\nجرب حذف قاعدة البيانات وإعادة إنشائها.';
+            }
+        }
+        
+        // فحص تلقائي عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(checkDatabase, 1000);
+        });
+    </script>
+</body>
+</html>

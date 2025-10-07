@@ -1,0 +1,117 @@
+{
+  "name": "student-grades-manager",
+  "version": "1.0.0",
+  "description": "نظام إدارة درجات الطلاب - تطبيق سطح المكتب (إصدار الإنتاج)",
+  "main": "main-production.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --publish=never",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "keywords": [
+    "electron",
+    "education",
+    "grades",
+    "students",
+    "arabic"
+  ],
+  "author": {
+    "name": "نظام إدارة الدرجات",
+    "email": "info@grades-system.com"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "dependencies": {},
+  "build": {
+    "appId": "com.grades.student-manager",
+    "productName": "نظام إدارة درجات الطلاب",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!node_modules/**/*",
+      "!test/**/*",
+      "!*.log",
+      "!debug.*",
+      "!fix-errors.*",
+      "!start.*",
+      "!main.js",
+      "!main-simple.js",
+      "!package-simple.json",
+      "!package.json.backup",
+      "!TROUBLESHOOTING.md",
+      "!INSTALLATION-GUIDE.md",
+      "!POWERSHELL-GUIDE.md"
+    ],
+    "extraResources": [],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام إدارة درجات الطلاب",
+      "runAfterFinish": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "license": "LICENSE.txt"
+    },
+    "dmg": {
+      "title": "نظام إدارة درجات الطلاب",
+      "icon": "assets/icon.icns",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}

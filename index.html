@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام رصد درجات الطلاب - تقنية المعلومات</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- مكتبة SheetJS لإنشاء ملفات Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="advanced-reports.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>نظام رصد درجات الطلاب</h1>
+                    <h2>مادة تقنية المعلومات</h2>
+                </div>
+                <div class="header-actions">
+                    <div class="alerts-icon" id="alerts-icon" onclick="showAlertsPanel()" title="التنبيهات">
+                        🔔
+                        <span class="alerts-counter" id="alerts-counter" style="display: none;">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" onclick="openTab(event, 'students-tab')">بيانات الطلاب</button>
+            <button class="tab-button" onclick="openTab(event, 'grades-tab')">الدرجات</button>
+            <button class="tab-button" onclick="openTab(event, 'reports-tab')">النتيجة النهائية</button>
+            <button class="tab-button" onclick="openTab(event, 'analytics-tab')">📊 التقارير</button>
+            <button class="tab-button" onclick="openTab(event, 'advanced-reports-tab')">📈 التقارير المتطورة</button>
+            <button class="tab-button" onclick="openTab(event, 'statistics-tab')">الإحصائيات</button>
+            <button class="tab-button" onclick="openTab(event, 'academic-year-tab')">📅 السنة الدراسية</button>
+            <button class="tab-button" onclick="openTab(event, 'alerts-tab')">🔔 التنبيهات</button>
+            <button class="tab-button" onclick="openTab(event, 'performance-analysis-tab')">🧠 تحليل الأداء المتقدم</button>
+            <button class="tab-button" onclick="openTab(event, 'settings-tab')">الإعدادات</button>
+        </nav>
+
+        <!-- تبويب بيانات الطلاب -->
+        <div id="students-tab" class="tab-content active">
+            <div class="section-header">
+                <h3>إدارة بيانات الطلاب</h3>
+                <div class="header-buttons">
+                    <button class="btn btn-primary" onclick="showAddStudentForm()">إضافة طالب جديد</button>
+                    <button class="btn btn-success" onclick="showImportStudentsForm()">استيراد الطلاب</button>
+                    <button class="btn btn-warning" onclick="exportStudents()">تصدير الطلاب</button>
+                    <button class="btn btn-info" onclick="printCurrentStudentsList()">طباعة القائمة</button>
+                </div>
+            </div>
+
+            <!-- نموذج استيراد الطلاب -->
+            <div id="import-students-form" class="form-container" style="display: none;">
+                <h4>استيراد بيانات الطلاب</h4>
+
+                <!-- تحميل النموذج الفارغ -->
+                <div class="template-download">
+                    <h5>📥 تحميل النموذج الفارغ</h5>
+                    <p class="help-text">قم بتحميل النموذج الفارغ، املأه ببيانات الطلاب، ثم ارفعه مرة أخرى</p>
+                    <div class="template-buttons">
+                        <button class="btn btn-info" onclick="downloadExcelTemplate()">
+                            📊 نموذج Excel (.xlsx)
+                        </button>
+                        <button class="btn btn-success" onclick="downloadExcelTemplateWithInstructions()">
+                            📋 نموذج Excel مع التعليمات
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadTemplate()">
+                            📄 نموذج CSV بسيط
+                        </button>
+                    </div>
+                </div>
+
+                <div class="import-options">
+                    <div class="import-method">
+                        <h5>الطريقة الأولى: رفع ملف Excel/CSV</h5>
+                        <input type="file" id="students-file" accept=".xlsx,.xls,.csv,.json" onchange="handleFileImport(event)">
+                        <p class="help-text">يدعم النظام ملفات Excel (.xlsx, .xls) و CSV و JSON</p>
+                        <div class="file-format-info">
+                            <strong>تنسيق الملف المطلوب:</strong>
+                            <ul>
+                                <li>العمود الأول: اسم الطالب (مطلوب)</li>
+                                <li>العمود الثاني: الصف (الأول، الثاني، الثالث، الرابع، الخامس، السادس، السابع، الثامن، التاسع، العاشر، الحادي عشر، الثاني عشر)</li>
+                                <li>العمود الثالث: الشعبة (أ، ب، ج، د، هـ، و، ز، س، ح، ط، ي، ك، ل، م، ن)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="import-method">
+                        <h5>الطريقة الثانية: إدخال يدوي (طالب واحد في كل سطر)</h5>
+                        <textarea id="manual-import" placeholder="مثال:
+أحمد محمد علي، الأول، أ
+فاطمة أحمد حسن، الثاني، ب
+محمد علي سالم، الثالث، ج" rows="8"></textarea>
+                        <button class="btn btn-primary" onclick="processManualImport()">معالجة البيانات</button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hideImportStudentsForm()">إغلاق</button>
+                </div>
+            </div>
+
+            <!-- نموذج إضافة طالب -->
+            <div id="add-student-form" class="form-container" style="display: none;">
+                <h4>إضافة طالب جديد</h4>
+                <form id="student-form">
+                    <div class="form-group">
+                        <label for="student-name">اسم الطالب:</label>
+                        <input type="text" id="student-name" name="studentName" required placeholder="أدخل الاسم الكامل للطالب">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-grade">الصف:</label>
+                            <select id="student-grade" name="studentGrade" required>
+                                <option value="">اختر الصف</option>
+                                <option value="الأول">الأول</option>
+                                <option value="الثاني">الثاني</option>
+                                <option value="الثالث">الثالث</option>
+                                <option value="الرابع">الرابع</option>
+                                <option value="الخامس">الخامس</option>
+                                <option value="السادس">السادس</option>
+                                <option value="السابع">السابع</option>
+                                <option value="الثامن">الثامن</option>
+                                <option value="التاسع">التاسع</option>
+                                <option value="العاشر">العاشر</option>
+                                <option value="الحادي عشر">الحادي عشر</option>
+                                <option value="الثاني عشر">الثاني عشر</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-section">الشعبة:</label>
+                            <select id="student-section" name="studentSection" required>
+                                <option value="">اختر الشعبة</option>
+                                <option value="أ">أ</option>
+                                <option value="ب">ب</option>
+                                <option value="ج">ج</option>
+                                <option value="د">د</option>
+                                <option value="هـ">هـ</option>
+                                <option value="و">و</option>
+                                <option value="ز">ز</option>
+                                <option value="س">س</option>
+                                <option value="ح">ح</option>
+                                <option value="ط">ط</option>
+                                <option value="ي">ي</option>
+                                <option value="ك">ك</option>
+                                <option value="ل">ل</option>
+                                <option value="م">م</option>
+                                <option value="ن">ن</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">حفظ</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideAddStudentForm()">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- جدول الطلاب -->
+            <div class="table-container">
+                <div class="search-container">
+                    <div class="search-controls">
+                        <input type="text" id="search-students" placeholder="البحث عن طالب..." onkeyup="searchStudents()">
+                        <select id="filter-grade" onchange="filterStudents()">
+                            <option value="">جميع الصفوف</option>
+                            <option value="الأول">الأول</option>
+                            <option value="الثاني">الثاني</option>
+                            <option value="الثالث">الثالث</option>
+                            <option value="الرابع">الرابع</option>
+                            <option value="الخامس">الخامس</option>
+                            <option value="السادس">السادس</option>
+                            <option value="السابع">السابع</option>
+                            <option value="الثامن">الثامن</option>
+                            <option value="التاسع">التاسع</option>
+                            <option value="العاشر">العاشر</option>
+                            <option value="الحادي عشر">الحادي عشر</option>
+                            <option value="الثاني عشر">الثاني عشر</option>
+                        </select>
+                        <select id="filter-section" onchange="filterStudents()">
+                            <option value="">جميع الشعب</option>
+                            <option value="أ">أ</option>
+                            <option value="ب">ب</option>
+                            <option value="ج">ج</option>
+                            <option value="د">د</option>
+                            <option value="هـ">هـ</option>
+                            <option value="و">و</option>
+                            <option value="ز">ز</option>
+                            <option value="س">س</option>
+                            <option value="ح">ح</option>
+                            <option value="ط">ط</option>
+                            <option value="ي">ي</option>
+                            <option value="ك">ك</option>
+                            <option value="ل">ل</option>
+                            <option value="م">م</option>
+                            <option value="ن">ن</option>
+                        </select>
+                    </div>
+                    <div class="students-count">
+                        <span id="students-count-text">إجمالي الطلاب: 0</span>
+                    </div>
+                    <div class="export-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportStudentsToExcel()">📊 تصدير Excel</button>
+                        <button class="btn btn-danger btn-sm" onclick="exportStudentsToPDF()">📄 تصدير PDF</button>
+                    </div>
+                </div>
+                <table id="students-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم الطالب</th>
+                            <th>الصف</th>
+                            <th>الشعبة</th>
+                            <th>تاريخ الإضافة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody">
+                        <!-- سيتم ملء البيانات هنا بواسطة JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- تبويب الدرجات -->
+        <div id="grades-tab" class="tab-content">
+            <div class="section-header">
+                <h3>إدارة الدرجات</h3>
+            </div>
+
+            <!-- فلاتر اختيار الصف والشعبة -->
+            <div class="grades-filters">
+                <div class="filter-section">
+                    <h4>اختيار الصف والشعبة</h4>
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="grades-grade-filter">الصف:</label>
+                            <select id="grades-grade-filter" onchange="loadGradesData()">
+                                <option value="">اختر الصف</option>
+                                <option value="الأول">الأول</option>
+                                <option value="الثاني">الثاني</option>
+                                <option value="الثالث">الثالث</option>
+                                <option value="الرابع">الرابع</option>
+                                <option value="الخامس">الخامس</option>
+                                <option value="السادس">السادس</option>
+                                <option value="السابع">السابع</option>
+                                <option value="الثامن">الثامن</option>
+                                <option value="التاسع">التاسع</option>
+                                <option value="العاشر">العاشر</option>
+                                <option value="الحادي عشر">الحادي عشر</option>
+                                <option value="الثاني عشر">الثاني عشر</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="grades-section-filter">الشعبة:</label>
+                            <select id="grades-section-filter" onchange="loadGradesData()">
+                                <option value="">اختر الشعبة</option>
+                                <option value="أ">أ</option>
+                                <option value="ب">ب</option>
+                                <option value="ج">ج</option>
+                                <option value="د">د</option>
+                                <option value="هـ">هـ</option>
+                                <option value="و">و</option>
+                                <option value="ز">ز</option>
+                                <option value="س">س</option>
+                                <option value="ح">ح</option>
+                                <option value="ط">ط</option>
+                                <option value="ي">ي</option>
+                                <option value="ك">ك</option>
+                                <option value="ل">ل</option>
+                                <option value="م">م</option>
+                                <option value="ن">ن</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="grades-semester-filter">الفصل الدراسي:</label>
+                            <select id="grades-semester-filter" onchange="loadGradesData()">
+                                <option value="">اختر الفصل</option>
+                                <option value="الأول">الفصل الأول</option>
+                                <option value="الثاني">الفصل الثاني</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-primary" onclick="loadGradesData()">عرض الطلاب</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات المرحلة الدراسية -->
+            <div id="grade-stage-info" class="stage-info" style="display: none;">
+                <h4 id="stage-title">معلومات المرحلة</h4>
+                <div id="stage-components" class="stage-components">
+                    <!-- سيتم ملء مكونات التقييم هنا -->
+                </div>
+                <div class="total-grade">
+                    <span>إجمالي الدرجات: <strong id="total-grade-value">100</strong></span>
+                </div>
+            </div>
+
+            <!-- جدول إدخال الدرجات -->
+            <div id="grades-table-container" class="grades-container" style="display: none;">
+                <div class="grades-header">
+                    <h4 id="selected-class-info">الصف: - | الشعبة: - | الفصل: -</h4>
+                    <div class="grades-actions">
+                        <button class="btn btn-success" onclick="saveAllGrades()">حفظ جميع الدرجات</button>
+                        <button class="btn btn-warning" onclick="exportGrades()">📊 تصدير Excel</button>
+                        <button class="btn btn-danger" onclick="exportGradesToPDF()">📄 تصدير PDF</button>
+                        <button class="btn btn-info" onclick="printCurrentGrades()">🖨️ طباعة كشف الدرجات</button>
+                    </div>
+                </div>
+
+                <!-- جدول إحصائيات التقديرات -->
+                <div id="grades-distribution-summary" class="distribution-summary" style="display: none;">
+                    <h5>📊 توزيع التقديرات</h5>
+                    <div class="distribution-grid-wrapper">
+                        <table class="distribution-grid-table">
+                            <thead>
+                                <tr class="grade-symbols-row">
+                                    <th class="grade-excellent">أ</th>
+                                    <th class="grade-very-good">ب</th>
+                                    <th class="grade-good">ج</th>
+                                    <th class="grade-acceptable">د</th>
+                                    <th class="grade-weak">هـ</th>
+                                    <th class="grade-fail">و</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="grade-counts-row">
+                                    <td class="grade-excellent" id="excellent-count-grades">0</td>
+                                    <td class="grade-very-good" id="very-good-count-grades">0</td>
+                                    <td class="grade-good" id="good-count-grades">0</td>
+                                    <td class="grade-acceptable" id="acceptable-count-grades">0</td>
+                                    <td class="grade-weak" id="weak-count-grades">0</td>
+                                    <td class="grade-fail" id="fail-count-grades">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- عرض النسب المئوية أسفل الجدول -->
+                        <div class="percentages-row">
+                            <span class="percentage-item grade-excellent">
+                                <span id="excellent-percentage-grades">0%</span>
+                            </span>
+                            <span class="percentage-item grade-very-good">
+                                <span id="very-good-percentage-grades">0%</span>
+                            </span>
+                            <span class="percentage-item grade-good">
+                                <span id="good-percentage-grades">0%</span>
+                            </span>
+                            <span class="percentage-item grade-acceptable">
+                                <span id="acceptable-percentage-grades">0%</span>
+                            </span>
+                            <span class="percentage-item grade-weak">
+                                <span id="weak-percentage-grades">0%</span>
+                            </span>
+                            <span class="percentage-item grade-fail">
+                                <span id="fail-percentage-grades">0%</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grades-table-wrapper">
+                    <table id="grades-table" class="grades-table">
+                        <thead id="grades-table-head">
+                            <!-- سيتم إنشاء رأس الجدول ديناميكياً -->
+                        </thead>
+                        <tbody id="grades-table-body">
+                            <!-- سيتم ملء بيانات الطلاب والدرجات هنا -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ملخص الإحصائيات -->
+                <div id="grades-statistics" class="grades-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">عدد الطلاب:</span>
+                        <span class="stat-value" id="students-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">متوسط الدرجات:</span>
+                        <span class="stat-value" id="average-grade">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">أعلى درجة:</span>
+                        <span class="stat-value" id="highest-grade">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">أقل درجة:</span>
+                        <span class="stat-value" id="lowest-grade">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- رسالة عدم وجود طلاب -->
+            <div id="no-students-message" class="no-data-message" style="display: none;">
+                <h4>لا يوجد طلاب</h4>
+                <p>لا يوجد طلاب مسجلين في الصف والشعبة المحددين.</p>
+                <button class="btn btn-primary" onclick="openTab(event, 'students-tab')">إضافة طلاب</button>
+            </div>
+        </div>
+
+        <!-- تبويب النتيجة النهائية -->
+        <div id="reports-tab" class="tab-content">
+            <div class="section-header">
+                <h3>النتيجة النهائية</h3>
+            </div>
+
+            <!-- فلاتر اختيار الصف والشعبة -->
+            <div class="final-results-filters">
+                <div class="filter-section">
+                    <h4>اختيار الصف والشعبة</h4>
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="final-grade-filter">الصف:</label>
+                            <select id="final-grade-filter" onchange="loadFinalResults()">
+                                <option value="">اختر الصف</option>
+                                <option value="الأول">الأول</option>
+                                <option value="الثاني">الثاني</option>
+                                <option value="الثالث">الثالث</option>
+                                <option value="الرابع">الرابع</option>
+                                <option value="الخامس">الخامس</option>
+                                <option value="السادس">السادس</option>
+                                <option value="السابع">السابع</option>
+                                <option value="الثامن">الثامن</option>
+                                <option value="التاسع">التاسع</option>
+                                <option value="العاشر">العاشر</option>
+                                <option value="الحادي عشر">الحادي عشر</option>
+                                <option value="الثاني عشر">الثاني عشر</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="final-section-filter">الشعبة:</label>
+                            <select id="final-section-filter" onchange="loadFinalResults()">
+                                <option value="">اختر الشعبة</option>
+                                <option value="أ">أ</option>
+                                <option value="ب">ب</option>
+                                <option value="ج">ج</option>
+                                <option value="د">د</option>
+                                <option value="هـ">هـ</option>
+                                <option value="و">و</option>
+                                <option value="ز">ز</option>
+                                <option value="س">س</option>
+                                <option value="ح">ح</option>
+                                <option value="ط">ط</option>
+                                <option value="ي">ي</option>
+                                <option value="ك">ك</option>
+                                <option value="ل">ل</option>
+                                <option value="م">م</option>
+                                <option value="ن">ن</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="academic-year-display">العام الدراسي:</label>
+                            <input type="text" id="academic-year-display" readonly value="2024-2025">
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-primary" onclick="loadFinalResults()">عرض النتائج</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات نظام التقدير -->
+            <div id="grading-system-info" class="grading-info" style="display: none;">
+                <h4>نظام التقدير</h4>
+                <div class="grading-scale">
+                    <div class="grade-item excellent">ممتاز: 90-100</div>
+                    <div class="grade-item very-good">جيد جداً: 80-89</div>
+                    <div class="grade-item good">جيد: 70-79</div>
+                    <div class="grade-item acceptable">مقبول: 60-69</div>
+                    <div class="grade-item weak">ضعيف: 50-59</div>
+                    <div class="grade-item fail">راسب: أقل من 50</div>
+                </div>
+            </div>
+
+            <!-- جدول النتائج النهائية -->
+            <div id="final-results-container" class="final-results-container" style="display: none;">
+                <div class="results-header">
+                    <h4 id="selected-class-final">الصف: - | الشعبة: -</h4>
+                    <div class="results-actions">
+                        <button class="btn btn-success" onclick="exportFinalResults()">📊 تصدير Excel</button>
+                        <button class="btn btn-danger" onclick="exportFinalResultsToPDF()">📄 تصدير PDF</button>
+                        <button class="btn btn-warning" onclick="printResults()">🖨️ طباعة النتائج</button>
+                        <button class="btn btn-info" onclick="generateCertificates()">🎓 إنشاء الشهادات</button>
+                        <button class="btn btn-secondary" onclick="exportCertificatesToPDF()">📜 شهادات PDF</button>
+                    </div>
+                </div>
+
+                <!-- جدول إحصائيات التقديرات للنتائج النهائية -->
+                <div id="final-grades-distribution-summary" class="distribution-summary" style="display: none;">
+                    <h5>📊 توزيع التقديرات النهائية</h5>
+                    <div class="distribution-grid-wrapper">
+                        <table class="distribution-grid-table">
+                            <thead>
+                                <tr class="grade-symbols-row">
+                                    <th class="grade-excellent">أ</th>
+                                    <th class="grade-very-good">ب</th>
+                                    <th class="grade-good">ج</th>
+                                    <th class="grade-acceptable">د</th>
+                                    <th class="grade-weak">هـ</th>
+                                    <th class="grade-fail">و</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="grade-counts-row">
+                                    <td class="grade-excellent" id="final-excellent-count">0</td>
+                                    <td class="grade-very-good" id="final-very-good-count">0</td>
+                                    <td class="grade-good" id="final-good-count">0</td>
+                                    <td class="grade-acceptable" id="final-acceptable-count">0</td>
+                                    <td class="grade-weak" id="final-weak-count">0</td>
+                                    <td class="grade-fail" id="final-fail-count">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- عرض النسب المئوية أسفل الجدول -->
+                        <div class="percentages-row">
+                            <span class="percentage-item grade-excellent">
+                                <span id="final-excellent-percentage">0%</span>
+                            </span>
+                            <span class="percentage-item grade-very-good">
+                                <span id="final-very-good-percentage">0%</span>
+                            </span>
+                            <span class="percentage-item grade-good">
+                                <span id="final-good-percentage">0%</span>
+                            </span>
+                            <span class="percentage-item grade-acceptable">
+                                <span id="final-acceptable-percentage">0%</span>
+                            </span>
+                            <span class="percentage-item grade-weak">
+                                <span id="final-weak-percentage">0%</span>
+                            </span>
+                            <span class="percentage-item grade-fail">
+                                <span id="final-fail-percentage">0%</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-table-wrapper">
+                    <table id="final-results-table" class="final-results-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">#</th>
+                                <th rowspan="2">اسم الطالب</th>
+                                <th colspan="2">الدرجات</th>
+                                <th rowspan="2">المجموع الكلي</th>
+                                <th rowspan="2">النسبة المئوية</th>
+                                <th rowspan="2">التقدير</th>
+                                <th rowspan="2">المستوى</th>
+                                <th rowspan="2">الترتيب</th>
+                            </tr>
+                            <tr>
+                                <th>الفصل الأول</th>
+                                <th>الفصل الثاني</th>
+                            </tr>
+                        </thead>
+                        <tbody id="final-results-tbody">
+                            <!-- سيتم ملء بيانات النتائج هنا -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- إحصائيات النتائج -->
+                <div id="final-statistics" class="final-stats">
+                    <div class="stats-section">
+                        <h5>إحصائيات عامة</h5>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">إجمالي الطلاب:</span>
+                                <span class="stat-value" id="total-students-final">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">متوسط الدرجات:</span>
+                                <span class="stat-value" id="average-final">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">أعلى درجة:</span>
+                                <span class="stat-value" id="highest-final">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">أقل درجة:</span>
+                                <span class="stat-value" id="lowest-final">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-section">
+                        <h5>توزيع التقديرات</h5>
+                        <div class="grades-distribution">
+                            <div class="grade-stat excellent">
+                                <span class="grade-label">ممتاز:</span>
+                                <span class="grade-count" id="excellent-count">0</span>
+                            </div>
+                            <div class="grade-stat very-good">
+                                <span class="grade-label">جيد جداً:</span>
+                                <span class="grade-count" id="very-good-count">0</span>
+                            </div>
+                            <div class="grade-stat good">
+                                <span class="grade-label">جيد:</span>
+                                <span class="grade-count" id="good-count">0</span>
+                            </div>
+                            <div class="grade-stat acceptable">
+                                <span class="grade-label">مقبول:</span>
+                                <span class="grade-count" id="acceptable-count">0</span>
+                            </div>
+                            <div class="grade-stat weak">
+                                <span class="grade-label">ضعيف:</span>
+                                <span class="grade-count" id="weak-count">0</span>
+                            </div>
+                            <div class="grade-stat fail">
+                                <span class="grade-label">راسب:</span>
+                                <span class="grade-count" id="fail-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- رسالة عدم وجود نتائج -->
+            <div id="no-results-message" class="no-data-message" style="display: none;">
+                <h4>لا توجد نتائج</h4>
+                <p>لا توجد درجات مسجلة للصف والشعبة المحددين في كلا الفصلين.</p>
+                <button class="btn btn-primary" onclick="openTab(event, 'grades-tab')">إدخال الدرجات</button>
+            </div>
+        </div>
+
+        <!-- تبويب التقارير -->
+        <div id="analytics-tab" class="tab-content">
+            <div class="section-header">
+                <h3>📊 التقارير المتقدمة</h3>
+                <p>إنشاء تقارير مخصصة وتصديرها بصيغة PDF</p>
+            </div>
+
+            <!-- نظام التقارير المبسط -->
+            <div class="reports-system">
+                <!-- فلاتر التقرير -->
+                <div class="report-filters-container">
+                    <div class="filters-row">
+                        <div class="filter-group">
+                            <label for="report-grade-select">الصف:</label>
+                            <select id="report-grade-select" onchange="loadReportSections()">
+                                <option value="">اختر الصف</option>
+                                <option value="الأول">الأول</option>
+                                <option value="الثاني">الثاني</option>
+                                <option value="الثالث">الثالث</option>
+                                <option value="الرابع">الرابع</option>
+                                <option value="الخامس">الخامس</option>
+                                <option value="السادس">السادس</option>
+                                <option value="السابع">السابع</option>
+                                <option value="الثامن">الثامن</option>
+                                <option value="التاسع">التاسع</option>
+                                <option value="العاشر">العاشر</option>
+                                <option value="الحادي عشر">الحادي عشر</option>
+                                <option value="الثاني عشر">الثاني عشر</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="report-section-select">الشعبة:</label>
+                            <select id="report-section-select" onchange="updateReportButton()">
+                                <option value="">اختر الشعبة</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="report-type-select">نوع التقرير:</label>
+                            <select id="report-type-select" onchange="updateReportButton()">
+                                <option value="">اختر نوع التقرير</option>
+                                <option value="class-summary">📋 ملخص الصف</option>
+                                <option value="student-grades">📊 درجات الطلاب</option>
+                                <option value="grade-distribution">📈 توزيع الدرجات</option>
+                                <option value="performance-analysis">🧠 تحليل الأداء</option>
+                                <option value="top-students">🏆 الطلاب المتفوقين</option>
+                                <option value="weak-students">⚠️ الطلاب المحتاجين للدعم</option>
+                                <option value="semester-comparison">⚖️ مقارنة الفصول</option>
+                                <option value="detailed-report">📋 التقرير المفصل</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="report-semester-select">الفصل:</label>
+                            <select id="report-semester-select">
+                                <option value="both">كلا الفصلين</option>
+                                <option value="first">الفصل الأول</option>
+                                <option value="second">الفصل الثاني</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التحكم -->
+                    <div class="report-actions">
+                        <button id="generate-report-button" class="btn btn-primary" onclick="generateReport()" disabled>
+                            📊 إنشاء التقرير
+                        </button>
+                        <button id="export-pdf-button" class="btn btn-danger" onclick="exportReportToPDF()" disabled style="display: none;">
+                            📄 تصدير PDF
+                        </button>
+                        <button id="print-report-button" class="btn btn-info" onclick="printReport()" disabled style="display: none;">
+                            🖨️ طباعة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- منطقة عرض التقرير -->
+                <div id="report-display-container" class="report-display" style="display: none;">
+                    <div class="report-header">
+                        <h4 id="report-title-display">عنوان التقرير</h4>
+                        <div class="report-meta">
+                            <span id="report-date-display"></span>
+                            <span id="report-info-display"></span>
+                        </div>
+                    </div>
+
+                    <div id="report-content-display" class="report-content">
+                        <!-- سيتم عرض محتوى التقرير هنا -->
+                    </div>
+                </div>
+
+                <!-- رسالة عدم وجود بيانات -->
+                <div id="no-report-data" class="no-data-message" style="display: none;">
+                    <div class="no-data-icon">📊</div>
+                    <h4>لا توجد بيانات للتقرير</h4>
+                    <p>تأكد من اختيار الصف والشعبة ونوع التقرير</p>
+                    <p>وتأكد من وجود طلاب ودرجات مدخلة للصف المحدد</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب التقارير المتطورة -->
+        <div id="advanced-reports-tab" class="tab-content">
+            <div class="section-header">
+                <h3>📈 التقارير المتطورة</h3>
+                <p>إنشاء تقارير احترافية مخصصة مع طباعة حكومية رسمية</p>
+            </div>
+
+            <!-- فلاتر التقرير المتطور -->
+            <div class="advanced-report-filters">
+                <div class="filters-container">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="adv-grade-select">الصف:</label>
+                            <select id="adv-grade-select" onchange="loadAdvancedSections()">
+                                <option value="">اختر الصف</option>
+                                <option value="الأول">الأول</option>
+                                <option value="الثاني">الثاني</option>
+                                <option value="الثالث">الثالث</option>
+                                <option value="الرابع">الرابع</option>
+                                <option value="الخامس">الخامس</option>
+                                <option value="السادس">السادس</option>
+                                <option value="السابع">السابع</option>
+                                <option value="الثامن">الثامن</option>
+                                <option value="التاسع">التاسع</option>
+                                <option value="العاشر">العاشر</option>
+                                <option value="الحادي عشر">الحادي عشر</option>
+                                <option value="الثاني عشر">الثاني عشر</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="adv-section-select">الشعبة:</label>
+                            <select id="adv-section-select" onchange="updateAdvancedReportButton()">
+                                <option value="">اختر الشعبة</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="adv-report-type-select">نوع التقرير:</label>
+                            <select id="adv-report-type-select" onchange="updateAdvancedReportButton()">
+                                <option value="">اختر نوع التقرير</option>
+                                <option value="comprehensive">📋 التقرير الشامل</option>
+                                <option value="detailed-grades">📊 الدرجات التفصيلية</option>
+                                <option value="performance-analysis">🧠 تحليل الأداء</option>
+                                <option value="comparison-report">⚖️ المقارنات</option>
+                                <option value="statistical-summary">📈 الملخص الإحصائي</option>
+                                <option value="official-transcript">🎓 كشف الدرجات الرسمي</option>
+                                <option value="semester-report">📅 تقرير الفصل الدراسي</option>
+                                <option value="annual-report">📆 التقرير السنوي</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="adv-semester-select">الفصل الدراسي:</label>
+                            <select id="adv-semester-select">
+                                <option value="both">كلا الفصلين</option>
+                                <option value="first">الفصل الأول</option>
+                                <option value="second">الفصل الثاني</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- خيارات التقرير المتقدمة -->
+                    <div class="advanced-options">
+                        <div class="options-group">
+                            <label>خيارات الطباعة:</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="include-header" checked>
+                                    <span>تضمين رأس الصفحة الرسمي</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="include-footer" checked>
+                                    <span>تضمين تذييل الصفحة</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="include-statistics" checked>
+                                    <span>تضمين الإحصائيات</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="compact-layout" checked>
+                                    <span>تخطيط مضغوط (لاستيعاب بيانات أكثر)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="options-group">
+                            <label>تخصيص التقرير:</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-rankings" checked>
+                                    <span>إظهار الترتيب</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-percentages" checked>
+                                    <span>إظهار النسب المئوية</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-grades-breakdown">
+                                    <span>تفصيل الدرجات حسب المكونات</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="include-charts">
+                                    <span>تضمين الرسوم البيانية</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار العمليات -->
+                    <div class="advanced-actions">
+                        <button id="generate-advanced-report-btn" class="btn-advanced primary" onclick="generateAdvancedReport()" disabled>
+                            <i class="icon">📊</i>
+                            <span>إنشاء التقرير المتطور</span>
+                        </button>
+                        <button class="btn-advanced secondary" onclick="previewAdvancedReport()" disabled id="preview-btn">
+                            <i class="icon">👁️</i>
+                            <span>معاينة سريعة</span>
+                        </button>
+                        <button class="btn-advanced info" onclick="saveReportTemplate()" disabled id="save-template-btn">
+                            <i class="icon">💾</i>
+                            <span>حفظ كقالب</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- منطقة عرض التقرير -->
+            <div id="advanced-report-display" class="advanced-report-display" style="display: none;">
+                <!-- سيتم عرض التقرير هنا -->
+            </div>
+
+            <!-- رسالة عدم وجود بيانات -->
+            <div id="no-advanced-data" class="no-data-message" style="display: none;">
+                <div class="no-data-icon">📊</div>
+                <h4>لا توجد بيانات للتقرير المتطور</h4>
+                <p>تأكد من اختيار الصف والشعبة ونوع التقرير</p>
+                <p>وتأكد من وجود طلاب ودرجات مدخلة للصف المحدد</p>
+                <button class="btn btn-primary" onclick="openTab(event, 'students-tab')">إضافة طلاب</button>
+            </div>
+        </div>
+
+        <!-- تبويب الإحصائيات -->
+        <div id="statistics-tab" class="tab-content">
+            <div class="section-header">
+                <h3>📈 الإحصائيات التفصيلية</h3>
+                <p>تحليل شامل لأداء الطلاب والاتجاهات التعليمية</p>
+            </div>
+            <!-- فلاتر الإحصائيات -->
+            <div class="statistics-filters">
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label for="stats-grade-filter">الصف:</label>
+                        <select id="stats-grade-filter">
+                            <option value="">جميع الصفوف</option>
+                            <option value="الأول">الأول</option>
+                            <option value="الثاني">الثاني</option>
+                            <option value="الثالث">الثالث</option>
+                            <option value="الرابع">الرابع</option>
+                            <option value="الخامس">الخامس</option>
+                            <option value="السادس">السادس</option>
+                            <option value="السابع">السابع</option>
+                            <option value="الثامن">الثامن</option>
+                            <option value="التاسع">التاسع</option>
+                            <option value="العاشر">العاشر</option>
+                            <option value="الحادي عشر">الحادي عشر</option>
+                            <option value="الثاني عشر">الثاني عشر</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="stats-section-filter">الشعبة:</label>
+                        <select id="stats-section-filter">
+                            <option value="">جميع الشعب</option>
+                            <option value="أ">أ</option>
+                            <option value="ب">ب</option>
+                            <option value="ج">ج</option>
+                            <option value="د">د</option>
+                            <option value="هـ">هـ</option>
+                            <option value="و">و</option>
+                            <option value="ز">ز</option>
+                            <option value="س">س</option>
+                            <option value="ح">ح</option>
+                            <option value="ط">ط</option>
+                            <option value="ي">ي</option>
+                            <option value="ك">ك</option>
+                            <option value="ل">ل</option>
+                            <option value="م">م</option>
+                            <option value="ن">ن</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="stats-semester-filter">الفصل:</label>
+                        <select id="stats-semester-filter">
+                            <option value="">كلا الفصلين</option>
+                            <option value="الأول">الأول</option>
+                            <option value="الثاني">الثاني</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button id="refresh-statistics" class="btn btn-primary">🔄 تحديث الإحصائيات</button>
+                        <button id="export-statistics" class="btn btn-success">📊 تصدير Excel</button>
+                        <button id="export-statistics-pdf" class="btn btn-danger">📄 تصدير PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقات النظرة العامة -->
+            <div class="overview-cards">
+                <div id="total-students-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">إجمالي الطلاب</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="passed-students-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">الطلاب الناجحون</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="failed-students-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">الطلاب الراسبون</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="success-rate-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0%</div>
+                            <div class="stat-label">معدل النجاح</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="average-grade-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">المتوسط العام</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="highest-grade-card" class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-details">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">أعلى درجة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- توزيع التقديرات -->
+            <div class="statistics-section">
+                <h4>📊 توزيع التقديرات</h4>
+                <div id="grades-distribution-chart" class="chart-container">
+                    <!-- سيتم ملء توزيع التقديرات هنا -->
+                </div>
+            </div>
+
+            <!-- مخططات الأداء -->
+            <div class="statistics-section">
+                <h4>📈 تحليل الأداء</h4>
+                <div class="charts-grid">
+                    <div class="chart-item">
+                        <h5>الدرجات حسب الصف</h5>
+                        <div id="grades-by-class-chart" class="chart-container">
+                            <!-- سيتم ملء مخطط الصفوف هنا -->
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <h5>اتجاه الأداء</h5>
+                        <div id="performance-trend-chart" class="chart-container">
+                            <!-- سيتم ملء مخطط الاتجاه هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تحليل الاتجاهات -->
+            <div class="statistics-section">
+                <h4>🔍 تحليل الاتجاهات والتوصيات</h4>
+                <div id="trend-analysis" class="analysis-container">
+                    <!-- سيتم ملء التحليل هنا -->
+                </div>
+            </div>
+
+            <!-- الجدول المفصل -->
+            <div class="statistics-section">
+                <div id="detailed-statistics-table" class="table-container">
+                    <!-- سيتم ملء الجدول المفصل هنا -->
+                </div>
+            </div>
+
+            <!-- الرسوم البيانية التفاعلية -->
+            <div class="charts-section" id="statistics-charts-section" style="display: none;">
+                <h4>📊 الرسوم البيانية التفاعلية</h4>
+
+                <div class="charts-grid">
+                    <!-- رسم بياني دائري لتوزيع التقديرات -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h5 class="chart-title">توزيع التقديرات</h5>
+                            <div class="chart-controls">
+                                <button class="chart-btn" onclick="exportChart('grades-pie-chart', 'توزيع_التقديرات.png')" title="تصدير كصورة">📷</button>
+                                <button class="chart-btn" onclick="refreshGradesPieChart()" title="تحديث">🔄</button>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrapper">
+                            <canvas id="grades-pie-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- رسم بياني عمودي لمقارنة الشعب -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h5 class="chart-title">مقارنة أداء الشعب</h5>
+                            <div class="chart-controls">
+                                <button class="chart-btn" onclick="exportChart('sections-bar-chart', 'مقارنة_الشعب.png')" title="تصدير كصورة">📷</button>
+                                <button class="chart-btn" onclick="refreshSectionsBarChart()" title="تحديث">🔄</button>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrapper">
+                            <canvas id="sections-bar-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- رسم بياني خطي لتطور الدرجات -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h5 class="chart-title">تطور الدرجات عبر الفصول</h5>
+                            <div class="chart-controls">
+                                <button class="chart-btn" onclick="exportChart('progress-line-chart', 'تطور_الدرجات.png')" title="تصدير كصورة">📷</button>
+                                <button class="chart-btn" onclick="refreshProgressLineChart()" title="تحديث">🔄</button>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrapper">
+                            <canvas id="progress-line-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- رسم بياني للاتجاهات -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h5 class="chart-title">اتجاهات الأداء</h5>
+                            <div class="chart-controls">
+                                <button class="chart-btn" onclick="exportChart('trends-chart', 'اتجاهات_الأداء.png')" title="تصدير كصورة">📷</button>
+                                <button class="chart-btn" onclick="refreshTrendsChart()" title="تحديث">🔄</button>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrapper">
+                            <canvas id="trends-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-info">
+                    <div class="info-box">
+                        <h6>💡 نصائح للاستخدام</h6>
+                        <ul>
+                            <li>انقر على أي جزء من الرسم البياني للحصول على تفاصيل أكثر</li>
+                            <li>استخدم أزرار التصدير لحفظ الرسوم البيانية كصور</li>
+                            <li>الرسوم البيانية تتحدث تلقائياً عند تغيير البيانات</li>
+                            <li>يمكن طباعة الرسوم البيانية مع التقارير</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- رسالة عدم وجود بيانات -->
+            <div id="no-statistics-data" class="no-data-message" style="display: none;">
+                <div class="no-data-icon">📈</div>
+                <h4>لا توجد بيانات إحصائية</h4>
+                <p>تأكد من وجود طلاب ودرجات مدخلة في النظام</p>
+                <button class="btn btn-primary" onclick="openTab(event, 'students-tab')">إضافة طلاب</button>
+            </div>
+        </div>
+
+        <!-- تبويب السنة الدراسية -->
+        <div id="academic-year-tab" class="tab-content">
+            <div class="section-header">
+                <h3>📅 إدارة السنة الدراسية</h3>
+                <p>إعداد وإدارة السنوات الدراسية والفصول الدراسية</p>
+            </div>
+
+            <!-- مؤشر وضع الأرشيف -->
+            <div id="archive-mode-indicator" class="archive-indicator" style="display: none;">
+                📁 وضع الأرشيف: 2023-2024
+            </div>
+
+            <!-- إعدادات السنة الحالية -->
+            <div id="current-year-controls" class="academic-year-section">
+                <div class="section-card">
+                    <h4>📊 السنة الدراسية الحالية</h4>
+                    <div class="current-year-info">
+                        <div class="year-display">
+                            <span class="year-label">السنة الحالية:</span>
+                            <span id="current-academic-year" class="year-value">2024-2025</span>
+                        </div>
+                    </div>
+
+                    <div class="semesters-config">
+                        <h5>⏰ إعدادات الفصول الدراسية</h5>
+
+                        <div class="semester-group">
+                            <h6>الفصل الأول</h6>
+                            <div class="date-inputs">
+                                <div class="date-field">
+                                    <label for="first-semester-start">تاريخ البداية:</label>
+                                    <input type="date" id="first-semester-start" class="form-control">
+                                </div>
+                                <div class="date-field">
+                                    <label for="first-semester-end">تاريخ النهاية:</label>
+                                    <input type="date" id="first-semester-end" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="semester-group">
+                            <h6>الفصل الثاني</h6>
+                            <div class="date-inputs">
+                                <div class="date-field">
+                                    <label for="second-semester-start">تاريخ البداية:</label>
+                                    <input type="date" id="second-semester-start" class="form-control">
+                                </div>
+                                <div class="date-field">
+                                    <label for="second-semester-end">تاريخ النهاية:</label>
+                                    <input type="date" id="second-semester-end" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="save-academic-year-btn" class="btn btn-primary">
+                                💾 حفظ إعدادات الفصول
+                            </button>
+                            <button id="new-academic-year-btn" class="btn btn-success">
+                                ➕ إنشاء سنة دراسية جديدة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- وضع الأرشيف -->
+            <div class="academic-year-section">
+                <div class="section-card">
+                    <h4>📁 أرشيف السنوات السابقة</h4>
+                    <div class="archive-controls-header">
+                        <div class="archive-toggle">
+                            <label class="switch">
+                                <input type="checkbox" id="archive-mode-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-label">تفعيل وضع الأرشيف</span>
+                        </div>
+                        <p class="help-text">
+                            فعّل وضع الأرشيف لعرض بيانات السنوات الدراسية السابقة
+                        </p>
+                    </div>
+
+                    <div id="archive-controls" class="archive-controls" style="display: none;">
+                        <div class="archive-selection">
+                            <label for="archive-year-select">اختر السنة الدراسية:</label>
+                            <select id="archive-year-select" class="form-control">
+                                <option value="">اختر سنة دراسية</option>
+                            </select>
+                        </div>
+
+                        <div class="archive-info">
+                            <div class="info-box warning">
+                                <h6>⚠️ ملاحظة مهمة</h6>
+                                <p>في وضع الأرشيف، يمكنك فقط عرض البيانات. لا يمكن تعديل أو إضافة بيانات جديدة.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات إضافية -->
+            <div class="academic-year-section">
+                <div class="section-card">
+                    <h4>ℹ️ معلومات مفيدة</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <h6>📅 السنة الدراسية</h6>
+                            <p>تتكون السنة الدراسية من فصلين دراسيين منفصلين</p>
+                        </div>
+                        <div class="info-item">
+                            <h6>📊 البيانات</h6>
+                            <p>يتم حفظ جميع البيانات مرتبطة بالسنة الدراسية المحددة</p>
+                        </div>
+                        <div class="info-item">
+                            <h6>📁 الأرشيف</h6>
+                            <p>يمكن الوصول لبيانات السنوات السابقة عبر وضع الأرشيف</p>
+                        </div>
+                        <div class="info-item">
+                            <h6>🔄 النقل</h6>
+                            <p>يمكن نقل الطلاب تلقائياً للصف التالي في السنة الجديدة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب التنبيهات -->
+        <div id="alerts-tab" class="tab-content">
+            <div class="section-header">
+                <h3>🔔 نظام التنبيهات الذكي</h3>
+                <div class="header-buttons">
+                    <button class="btn btn-primary" onclick="alertsManager.checkForMissingGrades()">فحص عدم إدخال الدرجات</button>
+                    <button class="btn btn-warning" onclick="alertsManager.showAlertsSettings()">⚙️ إعدادات التنبيهات</button>
+                    <button class="btn btn-info" onclick="refreshAlerts()">🔄 تحديث</button>
+                </div>
+            </div>
+
+            <!-- إحصائيات التنبيهات -->
+            <div class="alerts-summary">
+                <div class="summary-cards">
+                    <div class="summary-card error">
+                        <div class="card-icon">🚨</div>
+                        <div class="card-content">
+                            <div class="card-number" id="high-priority-count">0</div>
+                            <div class="card-label">تنبيهات عالية الأولوية</div>
+                        </div>
+                    </div>
+                    <div class="summary-card warning">
+                        <div class="card-icon">⚠️</div>
+                        <div class="card-content">
+                            <div class="card-number" id="medium-priority-count">0</div>
+                            <div class="card-label">تنبيهات متوسطة الأولوية</div>
+                        </div>
+                    </div>
+                    <div class="summary-card info">
+                        <div class="card-icon">ℹ️</div>
+                        <div class="card-content">
+                            <div class="card-number" id="total-alerts-count">0</div>
+                            <div class="card-label">إجمالي التنبيهات</div>
+                        </div>
+                    </div>
+                    <div class="summary-card success">
+                        <div class="card-icon">✅</div>
+                        <div class="card-content">
+                            <div class="card-number" id="resolved-alerts-count">0</div>
+                            <div class="card-label">تنبيهات محلولة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- فلاتر التنبيهات -->
+            <div class="alerts-filters">
+                <h4>فلترة التنبيهات</h4>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label for="alert-type-filter">نوع التنبيه:</label>
+                        <select id="alert-type-filter" onchange="filterAlerts()">
+                            <option value="">جميع الأنواع</option>
+                            <option value="missing_grades">عدم إدخال درجات</option>
+                            <option value="grade_anomaly">درجات شاذة</option>
+                            <option value="system">تنبيهات النظام</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="alert-severity-filter">مستوى الأولوية:</label>
+                        <select id="alert-severity-filter" onchange="filterAlerts()">
+                            <option value="">جميع المستويات</option>
+                            <option value="error">عالية</option>
+                            <option value="warning">متوسطة</option>
+                            <option value="info">منخفضة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="alert-status-filter">الحالة:</label>
+                        <select id="alert-status-filter" onchange="filterAlerts()">
+                            <option value="">جميع الحالات</option>
+                            <option value="unread">غير مقروءة</option>
+                            <option value="read">مقروءة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="alert-date-filter">التاريخ:</label>
+                        <select id="alert-date-filter" onchange="filterAlerts()">
+                            <option value="">جميع التواريخ</option>
+                            <option value="today">اليوم</option>
+                            <option value="week">هذا الأسبوع</option>
+                            <option value="month">هذا الشهر</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قائمة التنبيهات -->
+            <div class="alerts-list-container">
+                <div class="alerts-list-header">
+                    <h4>قائمة التنبيهات</h4>
+                    <div class="list-actions">
+                        <button class="btn btn-sm btn-secondary" onclick="markAllAlertsAsRead()">تحديد الكل كمقروء</button>
+                        <button class="btn btn-sm btn-danger" onclick="clearOldAlerts()">مسح التنبيهات القديمة</button>
+                    </div>
+                </div>
+                <div id="alerts-list" class="alerts-list">
+                    <!-- سيتم ملء التنبيهات هنا بواسطة JavaScript -->
+                    <div class="no-alerts-message">
+                        <div class="no-alerts-icon">🔕</div>
+                        <h4>لا توجد تنبيهات</h4>
+                        <p>لا توجد تنبيهات حالياً. سيتم عرض التنبيهات هنا عند ظهورها.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات سريعة للتنبيهات -->
+            <div class="quick-settings">
+                <h4>إعدادات سريعة</h4>
+                <div class="quick-settings-grid">
+                    <div class="quick-setting-item">
+                        <label class="quick-setting-label">
+                            <input type="checkbox" id="quick-notifications" onchange="toggleQuickSetting('notifications')">
+                            <span class="checkmark"></span>
+                            عرض الإشعارات
+                        </label>
+                    </div>
+                    <div class="quick-setting-item">
+                        <label class="quick-setting-label">
+                            <input type="checkbox" id="quick-sounds" onchange="toggleQuickSetting('sounds')">
+                            <span class="checkmark"></span>
+                            تشغيل الأصوات
+                        </label>
+                    </div>
+                    <div class="quick-setting-item">
+                        <label class="quick-setting-label">
+                            <input type="checkbox" id="quick-missing-grades" onchange="toggleQuickSetting('missingGrades')">
+                            <span class="checkmark"></span>
+                            تنبيهات عدم إدخال الدرجات
+                        </label>
+                    </div>
+                    <div class="quick-setting-item">
+                        <label class="quick-setting-label">
+                            <input type="checkbox" id="quick-anomalies" onchange="toggleQuickSetting('anomalies')">
+                            <span class="checkmark"></span>
+                            تنبيهات الدرجات الشاذة
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات مفيدة -->
+            <div class="alerts-help">
+                <h4>💡 معلومات مفيدة</h4>
+                <div class="help-content">
+                    <div class="help-item">
+                        <strong>تنبيهات عدم إدخال الدرجات:</strong>
+                        <p>يتم فحص الطلاب الذين لم يتم إدخال درجاتهم لفترة معينة (افتراضياً 7 أيام).</p>
+                    </div>
+                    <div class="help-item">
+                        <strong>تنبيهات الدرجات الشاذة:</strong>
+                        <p>يتم كشف الدرجات غير المنطقية مثل الدرجات خارج النطاق المسموح أو التغييرات المفاجئة.</p>
+                    </div>
+                    <div class="help-item">
+                        <strong>مستويات الأولوية:</strong>
+                        <ul>
+                            <li><span class="priority-high">عالية:</span> تتطلب تدخل فوري</li>
+                            <li><span class="priority-medium">متوسطة:</span> تتطلب مراجعة</li>
+                            <li><span class="priority-low">منخفضة:</span> للمعلومات فقط</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب تحليل الأداء المتقدم -->
+        <div id="performance-analysis-tab" class="tab-content">
+            <div class="section-header">
+                <h3>🧠 تحليل الأداء المتقدم مع الذكاء الاصطناعي</h3>
+                <p>نظام شامل لتحليل أداء الطلاب وتحديد نقاط الضعف والقوة مع التنبؤ بالأداء المستقبلي</p>
+            </div>
+
+            <!-- اختيار الطالب -->
+            <div class="performance-analysis-section student-selection">
+                <h4>👤 اختيار الطالب للتحليل</h4>
+                <div class="student-select-container">
+                    <div class="select-group">
+                        <label for="analysis-student-select">اختر الطالب:</label>
+                        <select id="analysis-student-select">
+                            <option value="">اختر طالباً للتحليل</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات الطالب المختار -->
+            <div id="student-info-display" class="student-info-display" style="display: none;">
+                <!-- سيتم ملء معلومات الطالب هنا -->
+            </div>
+
+            <!-- أزرار التحليل -->
+            <div class="performance-analysis-section">
+                <h4>🔬 أدوات التحليل</h4>
+                <div class="analysis-controls">
+                    <button class="btn btn-primary" id="analyze-performance-btn" disabled>
+                        🎯 تحليل شامل للأداء
+                    </button>
+                    <button class="btn btn-info" id="compare-benchmarks-btn" disabled>
+                        📊 مقارنة مع المعايير
+                    </button>
+                    <button class="btn btn-warning" id="predict-performance-btn" disabled>
+                        🔮 التنبؤ بالأداء المستقبلي
+                    </button>
+                    <button class="btn btn-success" id="generate-plan-btn" disabled>
+                        📋 إنشاء خطة التحسين
+                    </button>
+                </div>
+            </div>
+
+            <!-- حالة التحميل -->
+            <div id="analysis-loading" class="analysis-loading" style="display: none;">
+                <!-- سيتم عرض حالة التحميل هنا -->
+            </div>
+
+            <!-- نتائج التحليل الشامل -->
+            <div id="analysis-results" class="performance-analysis-section" style="display: none;">
+                <h4>📈 نتائج التحليل الشامل</h4>
+                <!-- سيتم عرض نتائج التحليل هنا -->
+            </div>
+
+            <!-- مقارنة مع المعايير -->
+            <div id="benchmark-comparison" class="performance-analysis-section" style="display: none;">
+                <h4>📊 مقارنة مع المعايير المرجعية</h4>
+                <!-- سيتم عرض مقارنة المعايير هنا -->
+            </div>
+
+            <!-- التنبؤ بالأداء المستقبلي -->
+            <div id="performance-prediction" class="performance-analysis-section" style="display: none;">
+                <h4>🔮 التنبؤ بالأداء المستقبلي</h4>
+                <!-- سيتم عرض التنبؤ هنا -->
+            </div>
+
+            <!-- خطة التحسين -->
+            <div id="improvement-plan" class="performance-analysis-section" style="display: none;">
+                <h4>📋 خطة التحسين المخصصة</h4>
+                <!-- سيتم عرض خطة التحسين هنا -->
+            </div>
+
+            <!-- معلومات مفيدة حول النظام -->
+            <div class="performance-analysis-section">
+                <h4>💡 معلومات حول نظام تحليل الأداء</h4>
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">🎯</div>
+                        <div class="info-content">
+                            <h5>تحليل نقاط الضعف</h5>
+                            <p>يحدد النظام نقاط الضعف في أداء الطالب ويصنفها حسب الأولوية مع اقتراح خطط علاجية مخصصة.</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">💪</div>
+                        <div class="info-content">
+                            <h5>تحليل نقاط القوة</h5>
+                            <p>يكتشف النظام نقاط القوة لدى الطالب ويقترح طرق تعزيزها واستثمارها في التعلم.</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">📊</div>
+                        <div class="info-content">
+                            <h5>مقارنة المعايير</h5>
+                            <p>يقارن أداء الطالب مع المعايير الوطنية والدولية ومعدل المدرسة لتحديد موقعه النسبي.</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">🔮</div>
+                        <div class="info-content">
+                            <h5>التنبؤ بالذكاء الاصطناعي</h5>
+                            <p>يستخدم خوارزميات الذكاء الاصطناعي للتنبؤ بالأداء المستقبلي وتحديد المخاطر المحتملة.</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">📋</div>
+                        <div class="info-content">
+                            <h5>خطط التحسين المخصصة</h5>
+                            <p>ينشئ خطط تحسين مخصصة لكل طالب مع جدول زمني واضح وموارد تعليمية مقترحة.</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">⚠️</div>
+                        <div class="info-content">
+                            <h5>تقييم المخاطر</h5>
+                            <p>يحدد المخاطر الأكاديمية المحتملة مثل خطر الرسوب أو التراجع ويقترح تدخلات وقائية.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إرشادات الاستخدام -->
+            <div class="performance-analysis-section">
+                <h4>📖 إرشادات الاستخدام</h4>
+                <div class="usage-guide">
+                    <div class="guide-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h5>اختيار الطالب</h5>
+                            <p>ابدأ باختيار الطالب المراد تحليل أدائه من القائمة المنسدلة أعلاه.</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h5>التحليل الشامل</h5>
+                            <p>انقر على "تحليل شامل للأداء" للحصول على تحليل مفصل لنقاط القوة والضعف.</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h5>مقارنة المعايير</h5>
+                            <p>استخدم "مقارنة مع المعايير" لمعرفة موقع الطالب مقارنة بالمعايير المختلفة.</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h5>التنبؤ المستقبلي</h5>
+                            <p>اطلع على "التنبؤ بالأداء المستقبلي" لمعرفة التوقعات والمخاطر المحتملة.</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h5>خطة التحسين</h5>
+                            <p>احصل على "خطة التحسين المخصصة" مع أهداف واضحة وجدول زمني محدد.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب الإعدادات -->
+        <div id="settings-tab" class="tab-content">
+            <div class="section-header">
+                <h3>إعدادات النظام</h3>
+            </div>
+
+            <!-- نموذج الإعدادات العامة -->
+            <div class="settings-container">
+                <div class="settings-section">
+                    <h4>البيانات الأساسية للمؤسسة التعليمية</h4>
+                    <form id="school-settings-form" onsubmit="saveSchoolSettings(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ministry-name">الوزارة:</label>
+                                <input type="text" id="ministry-name" name="ministry"
+                                       value="وزارة التربية والتعليم" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="department-name">الإدارة:</label>
+                                <input type="text" id="department-name" name="department"
+                                       value="إدارة التعليم" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="school-name">اسم المدرسة:</label>
+                                <input type="text" id="school-name" name="schoolName"
+                                       value="مدرسة تقنية المعلومات" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="region-name">المنطقة:</label>
+                                <input type="text" id="region-name" name="region"
+                                       value="المنطقة الشرقية" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city-name">المدينة:</label>
+                                <input type="text" id="city-name" name="city"
+                                       value="الدمام" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="academic-year-setting">العام الدراسي:</label>
+                                <input type="text" id="academic-year-setting" name="academicYear"
+                                       value="2024-2025" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="principal-name">اسم مدير المدرسة:</label>
+                                <input type="text" id="principal-name" name="principalName"
+                                       placeholder="أ. محمد أحمد">
+                            </div>
+                            <div class="form-group">
+                                <label for="teacher-name">اسم المعلم المسؤول:</label>
+                                <input type="text" id="teacher-name" name="teacherName"
+                                       placeholder="أ. أسماء عبيد">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">💾 حفظ بيانات المدرسة</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetSchoolSettings()">🔄 إعادة تعيين</button>
+                            <button type="button" class="btn btn-primary" onclick="loadSchoolSettings()">📥 تحميل البيانات المحفوظة</button>
+                            <button type="button" class="btn btn-warning" onclick="testSchoolDataConnection()">🔗 اختبار الربط</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- قسم إعدادات إضافية -->
+                <div class="settings-section">
+                    <h4>إعدادات النظام</h4>
+                    <div class="settings-options">
+                        <div class="setting-item">
+                            <label for="academic-year">العام الدراسي:</label>
+                            <select id="academic-year" name="academicYear" onchange="handleAcademicYearChange(this.value)">
+                                <option value="">اختر العام الدراسي</option>
+                                <!-- سيتم ملء الخيارات ديناميكياً -->
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addNewAcademicYear()" style="margin-top: 5px;">
+                                ➕ إضافة عام جديد
+                            </button>
+                        </div>
+
+                        <div class="setting-item">
+                            <label for="semester">الفصل الدراسي:</label>
+                            <select id="semester" name="semester">
+                                <option value="الأول">الفصل الأول</option>
+                                <option value="الثاني">الفصل الثاني</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <label for="subject-name">اسم المادة:</label>
+                            <input type="text" id="subject-name" name="subjectName"
+                                   value="تقنية المعلومات" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم إدارة البيانات -->
+                <div class="settings-section">
+                    <h4>إدارة البيانات</h4>
+                    <div class="data-management">
+                        <div class="management-item">
+                            <h5>النسخ الاحتياطي</h5>
+                            <p>إنشاء نسخة احتياطية من جميع البيانات</p>
+                            <button class="btn btn-primary" onclick="createBackup()">إنشاء نسخة احتياطية</button>
+                        </div>
+
+                        <div class="management-item">
+                            <h5>استعادة البيانات</h5>
+                            <p>استعادة البيانات من نسخة احتياطية</p>
+                            <input type="file" id="backup-file" accept=".json" style="display: none;" onchange="restoreBackup(event)">
+                            <button class="btn btn-warning" onclick="document.getElementById('backup-file').click()">استعادة من ملف</button>
+                        </div>
+
+                        <div class="management-item">
+                            <h5>مسح جميع البيانات</h5>
+                            <p class="warning-text">تحذير: سيتم حذف جميع بيانات الطلاب والدرجات نهائياً</p>
+                            <button class="btn btn-danger" onclick="clearAllData()">مسح جميع البيانات</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم معلومات النظام -->
+                <div class="settings-section">
+                    <h4>معلومات النظام</h4>
+                    <div class="system-info">
+                        <div class="info-item">
+                            <span class="info-label">إصدار النظام:</span>
+                            <span class="info-value">1.0.0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">تاريخ آخر تحديث:</span>
+                            <span class="info-value" id="last-update-date">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">إجمالي الطلاب:</span>
+                            <span class="info-value" id="total-students-count">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">حجم البيانات:</span>
+                            <span class="info-value" id="data-size">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التأكيد -->
+    <div id="confirmation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h4>تأكيد العملية</h4>
+            <p id="confirmation-message"></p>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="confirm-yes">نعم</button>
+                <button class="btn btn-secondary" id="confirm-no">لا</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تحديد نوع البيئة وتحميل قاعدة البيانات المناسبة
+        if (typeof window !== 'undefined' && window.electronAPI) {
+            // بيئة Electron - استخدم قاعدة البيانات المحدثة
+            document.write('<script src="database-electron.js"><\/script>');
+        } else {
+            // بيئة المتصفح - استخدم IndexedDB
+            document.write('<script src="database.js"><\/script>');
+        }
+    </script>
+    <script src="students.js"></script>
+    <script src="settings.js"></script>
+    <script src="grades.js"></script>
+    <script src="final-results.js"></script>
+    <script src="reports.js"></script>
+    <script src="statistics.js"></script>
+    <script src="academic-year.js"></script>
+    <script src="charts.js"></script>
+    <script src="new-reports-manager.js"></script>
+    <script src="grade-sheets-templates.js"></script>
+    <script src="alerts-manager.js"></script>
+    <script src="alerts-ui.js"></script>
+    <script src="ai-models.js"></script>
+    <script src="performance-analysis.js"></script>
+    <script src="performance-analysis-ui.js"></script>
+    <script src="pdf-manager.js"></script>
+    <script src="pdf-fallback.js"></script>
+    <script src="print-manager.js"></script>
+    <script src="app.js"></script>
+    <script src="reports-system.js"></script>
+</body>
+</html>

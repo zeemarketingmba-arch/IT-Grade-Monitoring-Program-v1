@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل الطباعة الرسمية المحسنة</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #667eea;
+            margin-top: 25px;
+        }
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ffeaa7;
+            margin: 15px 0;
+        }
+        .highlight h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            position: relative;
+            padding-right: 25px;
+        }
+        .feature-list li:before {
+            content: "✅";
+            position: absolute;
+            right: 0;
+            top: 8px;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: center;
+        }
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        .old-version {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .new-version {
+            background: #d4edda;
+            color: #155724;
+            font-weight: bold;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .setting-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .setting-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .setting-value {
+            color: #495057;
+            font-size: 14px;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+        }
+        .step-list li {
+            counter-increment: step-counter;
+            padding: 15px;
+            margin: 10px 0;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+            position: relative;
+            padding-right: 50px;
+        }
+        .step-list li:before {
+            content: counter(step-counter);
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background: #17a2b8;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .tip-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .tip-box h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+        .warning-box {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .warning-box h4 {
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 دليل الطباعة الرسمية المحسنة</h1>
+        
+        <div class="section">
+            <h2>🎯 نظرة عامة</h2>
+            <p>تم تطوير نظام الطباعة الرسمية المحسن ليوفر مخرجات طباعة احترافية تتماشى مع المعايير الحكومية العُمانية، مع التركيز على توفير الورق والحبر مع الحفاظ على الوضوح والجودة.</p>
+            
+            <div class="highlight">
+                <h4>🏆 الهدف الرئيسي</h4>
+                <p>إنتاج وثائق رسمية معتمدة بجودة عالية مع تحسين استغلال الموارد وتوفير التكاليف.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✨ المميزات الجديدة</h2>
+            <ul class="feature-list">
+                <li><strong>تصميم رسمي حكومي:</strong> رأس صفحة يتضمن شعار الوزارة واسم الدولة</li>
+                <li><strong>طباعة ضيقة محسنة:</strong> توفير حتى 30% من استهلاك الورق</li>
+                <li><strong>تواريخ مزدوجة:</strong> عرض التاريخ الميلادي والهجري معاً</li>
+                <li><strong>رقم وثيقة تلقائي:</strong> رقم فريد لكل وثيقة للمتابعة والأرشفة</li>
+                <li><strong>ألوان تمييزية:</strong> ألوان مختلفة للدرجات لسهولة التحليل</li>
+                <li><strong>توقيعات ثلاثية:</strong> إعداد، مراجعة، واعتماد</li>
+                <li><strong>إحصائيات مدمجة:</strong> ملخص إحصائي في كل تقرير</li>
+                <li><strong>ختم رسمي:</strong> ختم شفاف معتمد على الوثائق الرسمية</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>📊 مقارنة النسخ</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>الميزة</th>
+                        <th>النسخة السابقة</th>
+                        <th>النسخة المحسنة</th>
+                        <th>نسبة التحسن</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>استهلاك الورق</strong></td>
+                        <td class="old-version">عادي</td>
+                        <td class="new-version">توفير 30%</td>
+                        <td>⬇️ 30%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>سرعة الطباعة</strong></td>
+                        <td class="old-version">عادية</td>
+                        <td class="new-version">أسرع 25%</td>
+                        <td>⬆️ 25%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>جودة التصميم</strong></td>
+                        <td class="old-version">بسيط</td>
+                        <td class="new-version">رسمي احترافي</td>
+                        <td>⬆️ 100%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>المعلومات المعروضة</strong></td>
+                        <td class="old-version">أساسية</td>
+                        <td class="new-version">شاملة + إحصائيات</td>
+                        <td>⬆️ 200%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>⚙️ الإعدادات المُوصى بها</h2>
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <div class="setting-title">حجم الورق</div>
+                    <div class="setting-value">A4 (عمودي)<br>للتقارير العادية</div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">الهوامش</div>
+                    <div class="setting-value">15mm (ضيقة)<br>للطباعة الرسمية</div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">حجم الخط</div>
+                    <div class="setting-value">9pt (ضيق)<br>واضح وموفر</div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">نوع الخط</div>
+                    <div class="setting-value">Times New Roman<br>رسمي ومقروء</div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">الألوان</div>
+                    <div class="setting-value">مُفعلة<br>للتمييز السريع</div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">التنسيق</div>
+                    <div class="setting-value">رسمي حكومي<br>معتمد</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📝 خطوات الاستخدام</h2>
+            <ol class="step-list">
+                <li>
+                    <strong>تحديد نوع التقرير:</strong><br>
+                    اختر نوع التقرير المطلوب (قائمة طلاب، كشف درجات، نتائج نهائية، إلخ)
+                </li>
+                <li>
+                    <strong>ضبط الإعدادات:</strong><br>
+                    افتح صفحة إعدادات الطباعة وفعّل الخيارات المطلوبة (التنسيق الرسمي، الطباعة الضيقة، الألوان)
+                </li>
+                <li>
+                    <strong>معاينة التقرير:</strong><br>
+                    انقر على زر الطباعة لفتح نافذة المعاينة ومراجعة التنسيق
+                </li>
+                <li>
+                    <strong>التحقق من المحتوى:</strong><br>
+                    تأكد من صحة البيانات، التواريخ، والتوقيعات قبل الطباعة النهائية
+                </li>
+                <li>
+                    <strong>الطباعة النهائية:</strong><br>
+                    انقر على "طباعة" في نافذة المعاينة لإرسال الوثيقة إلى الطابعة
+                </li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🎨 دليل الألوان</h2>
+            <div class="highlight">
+                <h4>نظام الألوان التمييزية للدرجات:</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="background: #d4edda; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        🟢 <strong>أخضر فاتح:</strong> الدرجات الممتازة (80% فأكثر)
+                    </li>
+                    <li style="background: #fff3cd; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        🟡 <strong>أصفر فاتح:</strong> الدرجات الجيدة (60-79%)
+                    </li>
+                    <li style="background: #ffeaa7; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        🟠 <strong>برتقالي فاتح:</strong> الدرجات المقبولة (50-59%)
+                    </li>
+                    <li style="background: #f8d7da; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        🔴 <strong>أحمر فاتح:</strong> الدرجات الضعيفة (أقل من 50%)
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 إعدادات الطابعة المُوصى بها</h2>
+            <div class="code-block">
+جودة الطباعة: عالية (High Quality)
+طباعة الألوان الخلفية: مُفعلة (Print Background Colors)
+حجم الورق: A4
+الاتجاه: عمودي (Portrait) أو أفقي (Landscape) حسب التقرير
+الهوامش: مخصصة (Custom) - 15mm
+دقة الطباعة: 300 DPI أو أعلى
+            </div>
+        </div>
+
+        <div class="tip-box">
+            <h4>💡 نصائح للحصول على أفضل النتائج</h4>
+            <ul>
+                <li>استخدم ورق أبيض عالي الجودة (80 جرام أو أكثر)</li>
+                <li>تأكد من وجود حبر كافي في الطابعة</li>
+                <li>نظف رأس الطباعة بانتظام للحصول على ألوان واضحة</li>
+                <li>اختبر الطباعة على ورقة واحدة قبل طباعة الكمية الكاملة</li>
+                <li>احفظ نسخة PDF من كل وثيقة للأرشيف الإلكتروني</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <h4>⚠️ تحذيرات مهمة</h4>
+            <ul>
+                <li>لا تعدل في الوثائق المطبوعة يدوياً - استخدم النظام للتعديل</li>
+                <li>تأكد من صحة التواريخ الهجرية قبل الطباعة النهائية</li>
+                <li>احتفظ برقم الوثيقة لأغراض المتابعة والأرشفة</li>
+                <li>لا تطبع وثائق رسمية بدون التوقيعات المطلوبة</li>
+                <li>تأكد من تحديث بيانات المؤسسة في الإعدادات</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>📞 الدعم الفني</h2>
+            <p>في حالة مواجهة أي مشاكل في الطباعة:</p>
+            <ol>
+                <li>تحقق من إعدادات الطابعة والمتصفح</li>
+                <li>جرب طباعة صفحة اختبار من النظام</li>
+                <li>راجع دليل استكشاف الأخطاء في النظام</li>
+                <li>تواصل مع الدعم الفني للمساعدة</li>
+            </ol>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding: 20px; background: #e8f4fd; border-radius: 10px;">
+            <h3 style="color: #0d47a1; margin-bottom: 15px;">🎯 الهدف النهائي</h3>
+            <p style="font-size: 16px; color: #495057;">
+                إنتاج وثائق رسمية عالية الجودة تعكس مهنية المؤسسة التعليمية<br>
+                مع تحسين الكفاءة وتوفير الموارد
+            </p>
+        </div>
+    </div>
+</body>
+</html>

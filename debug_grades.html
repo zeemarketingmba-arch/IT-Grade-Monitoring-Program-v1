@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشخيص مشكلة الدرجات</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 تشخيص مشكلة الدرجات</h1>
+        
+        <!-- فلاتر الاختبار -->
+        <div class="test-section">
+            <h3>🔍 فلاتر الاختبار</h3>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="grades-grade-filter">الصف:</label>
+                    <select id="grades-grade-filter">
+                        <option value="">اختر الصف</option>
+                        <option value="الثالث">الثالث</option>
+                        <option value="الرابع">الرابع</option>
+                        <option value="الخامس">الخامس</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="grades-section-filter">الشعبة:</label>
+                    <select id="grades-section-filter">
+                        <option value="">اختر الشعبة</option>
+                        <option value="أ">أ</option>
+                        <option value="ب">ب</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="grades-semester-filter">الفصل الدراسي:</label>
+                    <select id="grades-semester-filter">
+                        <option value="">اختر الفصل</option>
+                        <option value="الأول">الفصل الأول</option>
+                        <option value="الثاني">الفصل الثاني</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات المرحلة الدراسية -->
+        <div id="grade-stage-info" class="stage-info" style="display: none;">
+            <h4 id="stage-title">معلومات المرحلة</h4>
+            <div id="stage-components" class="stage-components">
+                <!-- سيتم ملء مكونات التقييم هنا -->
+            </div>
+            <div class="total-grade">
+                <span>إجمالي الدرجات: <strong id="total-grade-value">100</strong></span>
+            </div>
+        </div>
+
+        <!-- أزرار الاختبار -->
+        <div class="test-section">
+            <h3>🧪 اختبارات التشخيص</h3>
+            <button class="test-btn" onclick="testDatabase()">اختبار قاعدة البيانات</button>
+            <button class="test-btn" onclick="testGradesManager()">اختبار مدير الدرجات</button>
+            <button class="test-btn" onclick="testStageDetection()">اختبار تحديد المرحلة</button>
+            <button class="test-btn" onclick="testLoadGradesData()">اختبار تحميل البيانات</button>
+            <button class="test-btn" onclick="clearLog()">مسح السجل</button>
+        </div>
+
+        <!-- سجل الأحداث -->
+        <div class="test-section">
+            <h3>📋 سجل الأحداث</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <!-- النتائج -->
+        <div id="results"></div>
+    </div>
+
+    <!-- تحميل المكتبات -->
+    <script src="database.js"></script>
+    <script src="grades.js"></script>
+
+    <script>
+        // سجل الأحداث
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(`[${type}] ${message}`);
+        }
+
+        // عرض النتيجة
+        function showResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `status ${type}`;
+            resultDiv.textContent = message;
+            resultsDiv.appendChild(resultDiv);
+            
+            setTimeout(() => {
+                if (resultDiv.parentNode) {
+                    resultDiv.parentNode.removeChild(resultDiv);
+                }
+            }, 5000);
+        }
+
+        // مسح السجل
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        // اختبار قاعدة البيانات
+        async function testDatabase() {
+            log('بدء اختبار قاعدة البيانات...');
+            
+            try {
+                // فحص توفر قاعدة البيانات
+                if (typeof database === 'undefined') {
+                    throw new Error('قاعدة البيانات غير متوفرة');
+                }
+                
+                log('قاعدة البيانات متوفرة', 'success');
+                
+                // تهيئة قاعدة البيانات
+                await database.init();
+                log('تم تهيئة قاعدة البيانات بنجاح', 'success');
+                
+                // اختبار الحصول على الطلاب
+                const students = await database.getAllStudents();
+                log(`تم العثور على ${students.length} طالب`, 'info');
+                
+                if (students.length > 0) {
+                    log(`مثال على طالب: ${students[0].studentName} - ${students[0].studentGrade} ${students[0].studentSection}`, 'info');
+                }
+                
+                showResult('✅ قاعدة البيانات تعمل بشكل صحيح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في قاعدة البيانات: ${error.message}`, 'error');
+                showResult('❌ فشل في اختبار قاعدة البيانات', 'error');
+            }
+        }
+
+        // اختبار مدير الدرجات
+        async function testGradesManager() {
+            log('بدء اختبار مدير الدرجات...');
+            
+            try {
+                // فحص توفر مدير الدرجات
+                if (typeof GradesManager === 'undefined') {
+                    throw new Error('مدير الدرجات غير متوفر');
+                }
+                
+                log('مدير الدرجات متوفر', 'success');
+                
+                // إنشاء مثيل جديد
+                const testManager = new GradesManager();
+                log('تم إنشاء مثيل من مدير الدرجات', 'success');
+                
+                // فحص المراحل الدراسية
+                log('فحص المراحل الدراسية...', 'info');
+                const stages = Object.keys(testManager.stageComponents);
+                log(`المراحل المتاحة: ${stages.join(', ')}`, 'info');
+                
+                // اختبار تحديد المرحلة
+                const testGrades = ['الثالث', 'الخامس', 'الحادي عشر'];
+                for (const grade of testGrades) {
+                    const stage = testManager.getStageByGrade(grade);
+                    log(`الصف ${grade} -> المرحلة: ${stage}`, stage ? 'success' : 'error');
+                }
+                
+                showResult('✅ مدير الدرجات يعمل بشكل صحيح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في مدير الدرجات: ${error.message}`, 'error');
+                showResult('❌ فشل في اختبار مدير الدرجات', 'error');
+            }
+        }
+
+        // اختبار تحديد المرحلة
+        function testStageDetection() {
+            log('بدء اختبار تحديد المرحلة...');
+            
+            try {
+                const grade = document.getElementById('grades-grade-filter').value;
+                
+                if (!grade) {
+                    throw new Error('يرجى اختيار صف أولاً');
+                }
+                
+                log(`اختبار الصف: ${grade}`, 'info');
+                
+                if (typeof gradesManager === 'undefined') {
+                    throw new Error('مدير الدرجات غير متوفر');
+                }
+                
+                const stage = gradesManager.getStageByGrade(grade);
+                
+                if (!stage) {
+                    throw new Error('لم يتم العثور على مرحلة للصف المحدد');
+                }
+                
+                log(`المرحلة المحددة: ${stage}`, 'success');
+                
+                const stageInfo = gradesManager.stageComponents[stage];
+                log(`اسم المرحلة: ${stageInfo.name}`, 'info');
+                log(`إجمالي الدرجات: ${stageInfo.total}`, 'info');
+                log(`عدد المكونات: ${Object.keys(stageInfo.components).length}`, 'info');
+                
+                // عرض المكونات
+                Object.entries(stageInfo.components).forEach(([key, component]) => {
+                    log(`- ${component.name}: ${component.maxGrade} درجة`, 'info');
+                });
+                
+                showResult(`✅ تم تحديد المرحلة بنجاح: ${stageInfo.name}`, 'success');
+                
+            } catch (error) {
+                log(`خطأ في تحديد المرحلة: ${error.message}`, 'error');
+                showResult('❌ فشل في تحديد المرحلة', 'error');
+            }
+        }
+
+        // اختبار تحميل البيانات
+        async function testLoadGradesData() {
+            log('بدء اختبار تحميل البيانات...');
+            
+            try {
+                const grade = document.getElementById('grades-grade-filter').value;
+                const section = document.getElementById('grades-section-filter').value;
+                const semester = document.getElementById('grades-semester-filter').value;
+                
+                if (!grade || !section || !semester) {
+                    throw new Error('يرجى اختيار الصف والشعبة والفصل');
+                }
+                
+                log(`اختبار: ${grade} - ${section} - ${semester}`, 'info');
+                
+                if (typeof gradesManager === 'undefined') {
+                    throw new Error('مدير الدرجات غير متوفر');
+                }
+                
+                // محاولة تحميل البيانات
+                log('محاولة تحميل البيانات...', 'info');
+                await gradesManager.loadGradesData();
+                
+                log('تم تحميل البيانات بنجاح!', 'success');
+                showResult('✅ تم تحميل البيانات بنجاح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في تحميل البيانات: ${error.message}`, 'error');
+                log(`تفاصيل الخطأ: ${error.stack}`, 'error');
+                showResult('❌ فشل في تحميل البيانات', 'error');
+            }
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            log('تم تحميل صفحة التشخيص', 'info');
+            
+            // فحص العناصر المطلوبة
+            const requiredElements = [
+                'grades-grade-filter',
+                'grades-section-filter', 
+                'grades-semester-filter',
+                'grade-stage-info',
+                'stage-title',
+                'stage-components',
+                'total-grade-value'
+            ];
+            
+            let missingElements = [];
+            requiredElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    log(`✅ العنصر ${id} موجود`, 'success');
+                } else {
+                    log(`❌ العنصر ${id} مفقود`, 'error');
+                    missingElements.push(id);
+                }
+            });
+            
+            if (missingElements.length === 0) {
+                showResult('✅ جميع العناصر المطلوبة موجودة', 'success');
+            } else {
+                showResult(`❌ عناصر مفقودة: ${missingElements.join(', ')}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

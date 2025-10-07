@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشخيص مشكلة PDF</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            direction: rtl;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .test-btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 تشخيص مشكلة PDF</h1>
+        
+        <div id="status"></div>
+        
+        <button class="test-btn" onclick="testBasicFunction()">اختبار الوظيفة الأساسية</button>
+        <button class="test-btn" onclick="testPDFManager()">اختبار مدير PDF</button>
+        <button class="test-btn" onclick="testDatabase()">اختبار قاعدة البيانات</button>
+        <button class="test-btn" onclick="testExportFunction()">اختبار وظيفة التصدير</button>
+        <button class="test-btn" onclick="clearLog()">مسح السجل</button>
+        
+        <div id="log" class="log"></div>
+    </div>
+
+    <!-- تحميل الملفات -->
+    <script src="database.js"></script>
+    <script src="pdf-manager.js"></script>
+    <script src="pdf-fallback.js"></script>
+
+    <script>
+        // سجل الأحداث
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(`[${type}] ${message}`);
+        }
+
+        // عرض الحالة
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        // مسح السجل
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        // اختبار الوظيفة الأساسية
+        function testBasicFunction() {
+            log('بدء اختبار الوظيفة الأساسية...');
+            
+            try {
+                // اختبار JavaScript الأساسي
+                const testArray = [1, 2, 3];
+                const testResult = testArray.map(x => x * 2);
+                log(`اختبار JavaScript: ${testResult.join(', ')}`, 'success');
+                
+                // اختبار DOM
+                const testElement = document.createElement('div');
+                testElement.textContent = 'اختبار';
+                log(`اختبار DOM: ${testElement.textContent}`, 'success');
+                
+                // اختبار التاريخ
+                const testDate = new Date().toLocaleDateString('en-GB');
+                log(`اختبار التاريخ: ${testDate}`, 'success');
+                
+                showStatus('✅ الوظائف الأساسية تعمل بشكل صحيح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في الوظيفة الأساسية: ${error.message}`, 'error');
+                showStatus('❌ خطأ في الوظائف الأساسية', 'error');
+            }
+        }
+
+        // اختبار مدير PDF
+        async function testPDFManager() {
+            log('بدء اختبار مدير PDF...');
+            
+            try {
+                // فحص توفر المدراء
+                if (typeof pdfManager !== 'undefined') {
+                    log('مدير PDF الأساسي متوفر', 'info');
+                    try {
+                        await pdfManager.init();
+                        log('تم تهيئة مدير PDF الأساسي بنجاح', 'success');
+                        window.activePdfManager = pdfManager;
+                        showStatus('✅ مدير PDF الأساسي جاهز', 'success');
+                    } catch (error) {
+                        log(`فشل تهيئة مدير PDF الأساسي: ${error.message}`, 'warning');
+                        
+                        if (typeof pdfFallbackManager !== 'undefined') {
+                            log('محاولة استخدام المدير الاحتياطي...', 'info');
+                            await pdfFallbackManager.init();
+                            log('تم تهيئة المدير الاحتياطي بنجاح', 'success');
+                            window.activePdfManager = pdfFallbackManager;
+                            showStatus('⚠️ يعمل بالمدير الاحتياطي', 'warning');
+                        } else {
+                            throw new Error('المدير الاحتياطي غير متوفر');
+                        }
+                    }
+                } else {
+                    log('مدير PDF الأساسي غير متوفر', 'warning');
+                    
+                    if (typeof pdfFallbackManager !== 'undefined') {
+                        log('استخدام المدير الاحتياطي...', 'info');
+                        await pdfFallbackManager.init();
+                        log('تم تهيئة المدير الاحتياطي بنجاح', 'success');
+                        window.activePdfManager = pdfFallbackManager;
+                        showStatus('⚠️ يعمل بالمدير الاحتياطي فقط', 'warning');
+                    } else {
+                        throw new Error('لا يوجد مدير PDF متاح');
+                    }
+                }
+                
+            } catch (error) {
+                log(`خطأ في اختبار مدير PDF: ${error.message}`, 'error');
+                showStatus('❌ فشل في تهيئة مدير PDF', 'error');
+            }
+        }
+
+        // اختبار قاعدة البيانات
+        async function testDatabase() {
+            log('بدء اختبار قاعدة البيانات...');
+            
+            try {
+                // فحص توفر قاعدة البيانات
+                if (typeof database === 'undefined') {
+                    throw new Error('قاعدة البيانات غير متوفرة');
+                }
+                
+                log('قاعدة البيانات متوفرة', 'info');
+                
+                // تهيئة قاعدة البيانات
+                await database.init();
+                log('تم تهيئة قاعدة البيانات بنجاح', 'success');
+                
+                // اختبار البيانات الوهمية
+                const sampleStudents = [
+                    {
+                        studentName: 'بكري يس',
+                        studentGrade: 'الثالث',
+                        studentSection: 'أ'
+                    }
+                ];
+                
+                log('اختبار فلترة البيانات الوهمية...', 'info');
+                const filteredStudents = sampleStudents.filter(student => {
+                    const gradeMatch = !'' || student.studentGrade === '';
+                    const sectionMatch = !'' || student.studentSection === '';
+                    return gradeMatch && sectionMatch;
+                });
+                
+                log(`نتيجة الفلترة: ${filteredStudents.length} طالب`, 'success');
+                showStatus('✅ قاعدة البيانات تعمل بشكل صحيح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في اختبار قاعدة البيانات: ${error.message}`, 'error');
+                showStatus('❌ فشل في اختبار قاعدة البيانات', 'error');
+            }
+        }
+
+        // اختبار وظيفة التصدير
+        async function testExportFunction() {
+            log('بدء اختبار وظيفة التصدير...');
+            
+            try {
+                // التحقق من توفر المدير
+                if (!window.activePdfManager) {
+                    throw new Error('مدير PDF غير مهيأ');
+                }
+                
+                log('مدير PDF متوفر ومهيأ', 'success');
+                
+                // بيانات اختبار
+                const testStudents = [
+                    {
+                        id: 1,
+                        studentName: ' محمد زينب',
+                        studentGrade: 'الثالث',
+                        studentSection: 'أ',
+                        createdAt: new Date().getTime()
+                    },
+                    {
+                        id: 2,
+                        studentName: 'فاطمة أحمد',
+                        studentGrade: 'الثالث',
+                        studentSection: 'أ',
+                        createdAt: new Date().getTime()
+                    }
+                ];
+                
+                log(`بيانات الاختبار: ${testStudents.length} طالب`, 'info');
+                
+                // محاولة التصدير
+                log('محاولة تصدير قائمة الطلاب...', 'info');
+                await window.activePdfManager.exportStudentsList(testStudents, 'الثالث', 'أ');
+                
+                log('تم تصدير قائمة الطلاب بنجاح!', 'success');
+                showStatus('✅ تم اختبار التصدير بنجاح', 'success');
+                
+            } catch (error) {
+                log(`خطأ في اختبار التصدير: ${error.message}`, 'error');
+                log(`تفاصيل الخطأ: ${error.stack}`, 'error');
+                showStatus('❌ فشل في اختبار التصدير', 'error');
+            }
+        }
+
+        // تشغيل الاختبارات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            log('تم تحميل الصفحة', 'info');
+            showStatus('جاهز للاختبار', 'info');
+        });
+    </script>
+</body>
+</html>
